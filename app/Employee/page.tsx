@@ -8,7 +8,7 @@ export default async function EmployeesPage() {
   const employees = await prisma.employee.findMany()
 
   return (
-    <div>
+    <main>
      
       <div className="flex flex-col gap-4">
        <h2 className='text-xl font-bold'>Employees</h2>
@@ -43,6 +43,6 @@ export default async function EmployeesPage() {
          </ul>
        </div>
       </div>
-    </div>
+    </main>
   );
 } 
