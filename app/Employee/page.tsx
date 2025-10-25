@@ -30,13 +30,15 @@ export default async function EmployeesPage() {
                    ${employee.dailyRate.toFixed(2)}
                  </div>
                  <div className='text-sm text-blue-500'>
-                  <Link href={`/Employee?id=${employee.id}`}>{employee.lastName}</Link>
+                  <Link href={`/Employee/${employee.id}`}>  View Details </Link>
+                 
                  </div>
                  <div className='text-sm text-blue-500'>
                    Delete
                  </div>
                </div>
              </li>
+             
            ))}
          </ul>
        </div>
