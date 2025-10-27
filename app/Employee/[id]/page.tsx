@@ -1,12 +1,12 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
+import UpdateEmployee from '@/app/components/UpdateEmployee';
+import DeleteEmployee from '@/app/components/DeleteEmployee';
 
-
-const prisma = new PrismaClient()
-
-export default async function EmployeePage({params}: {params: {id: string}}) {
+export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
+  const { id } = await params;
   const employee = await prisma.employee.findUnique({
-    where: { id: params.id }
+    where: { id }
   })
 
   console.log("employee", employee)
@@ -15,9 +15,9 @@ export default async function EmployeePage({params}: {params: {id: string}}) {
   return (
     <main>
      
-      <div className="flex flex-col gap-4 ">
-       <h2 className='text-2xl font-bold mx-100 p-5'>Employee Details</h2>
-       <form className='flex flex-col gap-4 max-w-lg mx-100 border-1 p-10'>
+      <div className="flex flex-col gap-4 min-h-screen bg-gray-900">
+       <h2 className='text-2xl font-bold p-5 '>Employee Details</h2>
+       <form className='flex flex-col gap-4 max-h-60 max-w-2xl px-5 '>
          <div className='flex flex-col gap-2'>
            <label className='text-sm font-medium text-gray-100'>First Name</label>
            <input 
@@ -67,13 +67,8 @@ export default async function EmployeePage({params}: {params: {id: string}}) {
              className='bg-gray-800 border border-gray-600 rounded px-3 py-2'
            />
          </div>
-
-         <button 
-           type="submit"
-           className='bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded'
-         >
-           Update Employee
-         </button>
+         <UpdateEmployee employeeId={id} />
+         <DeleteEmployee employeeId={id} />
        </form>
       </div>
     </main>

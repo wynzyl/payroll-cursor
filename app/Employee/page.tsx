@@ -27,14 +27,10 @@ export default async function EmployeesPage() {
                    {employee.position}
                  </div>
                  <div className='text-sm text-gray-100'>
-                   ${employee.dailyRate.toFixed(2)}
+                   {employee.dailyRate.toFixed(2)}
                  </div>
                  <div className='text-sm text-blue-500'>
                   <Link href={`/Employee/${employee.id}`}>  View Details </Link>
-                 
-                 </div>
-                 <div className='text-sm text-blue-500'>
-                   Delete
                  </div>
                </div>
              </li>
@@ -46,3 +42,4 @@ export default async function EmployeesPage() {
     </main>
   );
 } 
+
