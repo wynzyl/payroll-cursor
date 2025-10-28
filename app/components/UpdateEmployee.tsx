@@ -22,7 +22,7 @@ export default function UpdateEmployee({ employeeId }: UpdateEmployeeProps) {
     };
 
     try {
-      const response = await fetch('/api/updateEmployee', {
+      const response = await fetch(`/api/employees/${employeeId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
