@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
-import UpdateEmployee from '@/app/components/UpdateEmployee';
+import UpdateEmployee  from '@/app/components/UpdateEmployee';
 import DeleteEmployee from '@/app/components/DeleteEmployee';
+import AddEmployee from '@/app/components/AddEmployee';
 
 export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
   const { id } = await params;
@@ -67,8 +68,10 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
              className='bg-gray-800 border border-gray-600 rounded px-3 py-2'
            />
          </div>
+         
          <UpdateEmployee employeeId={id} />
          <DeleteEmployee employeeId={id} />
+         <AddEmployee />
        </form>
       </div>
     </main>
