@@ -13,7 +13,7 @@ export default function DeleteEmployee({ employeeId }: DeleteEmployeeProps) {
     }
 
     try {
-      const response = await fetch(`/api/employees/${employeeId}`, {
+      const response = await fetch(`/api/Employees/${employeeId}`, {
         method: 'DELETE',
       });
 

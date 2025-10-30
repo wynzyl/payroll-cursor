@@ -8,7 +8,6 @@ export default function UpdateEmployee({ employeeId }: UpdateEmployeeProps) {
   async function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     
-    // Find the closest form element
     const form = (event.currentTarget as HTMLElement).closest('form');
     if (!form) return;
 
@@ -22,8 +21,8 @@ export default function UpdateEmployee({ employeeId }: UpdateEmployeeProps) {
     };
 
     try {
-      const response = await fetch(`/api/employees/${employeeId}`, {
-        method: 'POST',
+      const response = await fetch(`/api/Employees/${employeeId}`, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -32,13 +31,11 @@ export default function UpdateEmployee({ employeeId }: UpdateEmployeeProps) {
           ...data
         }),
       });
-     
 
       if (!response.ok) {
         throw new Error('Failed to update employee');
       }
 
-      // Refresh the page to show updated data
       window.location.reload();
     } catch (error) {
       console.error('Error updating employee:', error);
@@ -56,4 +53,5 @@ export default function UpdateEmployee({ employeeId }: UpdateEmployeeProps) {
     </button>
   )
 }
+
 

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
-import UpdateEmployee  from '@/app/components/UpdateEmployee';
+import UpdateEmployee  from '@/app/Employee/UpdateEmployee';
 import DeleteEmployee from '@/app/components/DeleteEmployee';
 
 export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
