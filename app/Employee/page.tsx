@@ -13,28 +13,26 @@ export default async function EmployeesPage() {
       <div className="flex flex-col gap-4">
        <h2 className='text-xl font-bold'>Employees</h2>
        <div className='overflow-x-auto'>
-         <ul className='w-full bg-black border border-gray-500 divide-y divide-gray-200'>
+         <ul className='w-full text-black border border-gray-500 divide-y divide-gray-200'>
            {employees.map((employee) => (
-             <li key={employee.id} className='hover:bg-gray-900 p-4'>
+             <li key={employee.id} className='hover:bg-blue-600 p-4'>
                <div className='grid grid-cols-6 gap-4'>
-                 <div className='text-sm font-medium text-gray-100'>
+                 <div className='text-medium font-medium text-blue-500'>
                    {employee.firstName} {employee.lastName}
                  </div>
-                 <div className='text-sm text-gray-100'>
+                 <div className='text-sm text-blue-500'>
                    {employee.email || 'N/A'}
                  </div>
-                 <div className='text-sm text-gray-100'>
+                 <div className='text-sm text-blue-500'>
                    {employee.position}
                  </div>
-                 <div className='text-sm text-gray-100'>
+                 <div className='text-sm text-blue-500'>
                    {employee.dailyRate.toFixed(2)}
                  </div>
-                 <div className='text-sm text-blue-500'>
-                  <Link href={`/Employee/${employee.id}`}>  View Details </Link>
-                 </div>
+                 <div className='text-sm text-blue-500 hover:text-blue-600'> 
+                  <Link href={`/Employee/${employee.id}`}>  View Details </Link> </div>
                </div>
-             </li>
-             
+             </li>    
            ))}
          </ul>
        </div>
@@ -42,4 +40,3 @@ export default async function EmployeesPage() {
     </main>
   );
 } 
-
