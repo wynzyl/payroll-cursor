@@ -15,7 +15,7 @@ export default async function EmployeesPage() {
        <div className='overflow-x-auto'>
          <ul className='w-full text-black border border-gray-500 divide-y divide-gray-200'>
            {employees.map((employee) => (
-             <li key={employee.id} className='hover:bg-blue-600 p-4'>
+             <li key={employee.id} className='hover:bg-blue-200 p-4'>
                <div className='grid grid-cols-6 gap-4'>
                  <div className='text-medium font-medium text-blue-500'>
                    {employee.firstName} {employee.lastName}
