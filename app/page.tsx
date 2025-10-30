@@ -5,7 +5,7 @@ export default async function Main() {
     <main>
       
       <div className='flex flex-col gap-4 p-10'>
-      <h1 className='text-4xl text-blue-500 font-bold text-center'>Payroll Management System</h1>
+      <h1 className='text-4xl mt-50 text-blue-500 font-bold text-center'>Payroll Management System</h1>
       </div>
 
       <div className='flex flex-col gap-2 text-center p-2'>
