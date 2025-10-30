@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <div className="bg-white text-blue-500 hover:text-blue-600 p-2 space-x-2 flex justify-left items-center">
+    <div className="bg-white text-blue-500 hover:text-blue-600 p-5 space-x-2 flex justify-left items-center">
       <Link href="/" className=" text-blue-500 hover:text-blue-600 ">Home</Link>
       <Link href="/Employee" className=" text-blue-500 hover:text-blue-600">Employees</Link>
       <Link href="/components/Payroll" className=" text-blue-500 hover:text-blue-600">Payroll</Link>

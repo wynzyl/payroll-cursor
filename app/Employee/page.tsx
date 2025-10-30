@@ -10,8 +10,8 @@ export default async function EmployeesPage() {
   return (
     <main>
      
-      <div className="flex flex-col gap-4">
-       <h2 className='text-xl font-bold'>Employees</h2>
+      <div className="flex flex-col gap-4 p-10">
+       <h2 className='text-3xl  text-blue-500 font-bold text-center'>Employees</h2>
        <div className='overflow-x-auto'>
          <ul className='w-full text-black border border-gray-500 divide-y divide-gray-200'>
            {employees.map((employee) => (
