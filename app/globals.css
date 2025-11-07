@@ -1,3 +1,23 @@
 @import "tailwindcss";
-@tailwind base;
-@tailwind utilities;
+
+
+
+.container {
+  @apply mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.body {
+  @apply bg-gray-200;
+}
+
+.navbar {
+  @apply bg-blue-500 text-white py-5 px-10;
+}
+
+.navbar-link {
+  @apply text-blue-500 hover:text-blue-600;
+}
+
+.navbar-link-active {
+  @apply text-blue-500;
+}

@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client-js"
-   output   = "../app/generated/prisma"
+  output   = "../app/generated/prisma"
 }
 
 datasource db {
@@ -8,13 +8,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Employee {
-  id        String    @default(uuid()) @id
+model employee {
+  id        String   @id @default(uuid())
   firstName String
   lastName  String
   email     String?  @unique
   position  String
-  dailyRate Float
-  createdAt DateTime @default(now()) @db.Timestamp
-  updatedAt DateTime @updatedAt @db.Timestamp
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([firstName, lastName, id])
 }

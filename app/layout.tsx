@@ -19,7 +19,7 @@ export default function RootLayout({
     <html lang="en">
            <body>
           <div>
-            <Navbar />
+            <Navbar className="bg-blue-500 text-white py-5 px-10"/>
             {children}
             </div>
         </body>
