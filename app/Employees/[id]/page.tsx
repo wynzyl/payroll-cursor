@@ -1,9 +1,6 @@
 import { updateEmployee } from '@/actions/employee/action_Update_employee';
 import prisma from '@/prisma/client';
 
-
-
-
 export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
   const  {id}  = await params;
   const employee = await prisma.employee.findUnique({
