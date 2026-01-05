@@ -23,9 +23,9 @@ export default async function EmployeesPage() {
   // console.log( "employees", employees );
 
   return (
-    <main>
-      <div className="flex flex-col gap-4 p-10">
-        <h2 className="text-3xl mt-20 text-blue-500 font-bold text-center">Employees</h2>
+    
+      <div className="flex flex-col gap-4 p-10 mt-10">
+        <h2 className="text-3xl mt-10 text-blue-500 font-bold text-center">Employees</h2>
         <div className="overflow-x-auto">
           <ul className="w-full text-black  divide-y divide-gray-300">
             {employees.map((employee) => (
@@ -55,6 +55,6 @@ export default async function EmployeesPage() {
           </ul>
         </div>
       </div>
-    </main>
+
   );
 }

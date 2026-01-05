@@ -1,7 +1,9 @@
 
 
-export default function Login() {
+export default async function Login() {
   return (
-    <div className='text-3xl  text-blue-500 font-bold text-center'>Login</div>
+    <div className="flex flex-col gap-4 p-10 mt-10">
+    <div className="text-3xl  text-blue-500 font-bold text-center">Login</div>
+    </div>
   );
 }
