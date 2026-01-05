@@ -155,17 +155,17 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-4">
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Employee</label>
+        <label className="text-sm font-medium text-slate-300">Employee</label>
         <select
           name="employeeId"
           required
           key={payroll?.employeeId || 'new'}
           defaultValue={payroll?.employeeId || ''}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
-          <option value="">Select Employee</option>
+          <option value="" className="bg-slate-800">Select Employee</option>
           {employees.map((employee) => (
-            <option key={employee.id} value={employee.id}>
+            <option key={employee.id} value={employee.id} className="bg-slate-800">
               {employee.firstName} {employee.lastName}
             </option>
           ))}
@@ -173,18 +173,18 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Date</label>
+        <label className="text-sm font-medium text-slate-300">Date</label>
         <input
           type="date"
           name="date"
           required
           defaultValue={defaultDate}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Daily Rate</label>
+        <label className="text-sm font-medium text-slate-300">Daily Rate</label>
         <input
           type="number"
           name="dailyRate"
@@ -196,12 +196,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setDailyRate(e.target.value);
             setManualBasicPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Hours Worked</label>
+        <label className="text-sm font-medium text-slate-300">Hours Worked</label>
         <input
           type="number"
           name="hoursWorked"
@@ -213,13 +213,13 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setHoursWorked(e.target.value);
             setManualBasicPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">
-          Basic Pay {manualBasicPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        <label className="text-sm font-medium text-slate-300">
+          Basic Pay {manualBasicPay && <span className="text-xs text-violet-400">(Manual)</span>}
         </label>
         <input
           type="number"
@@ -233,17 +233,17 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setManualBasicPay(true);
             setManualGrossPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
         {!manualBasicPay && (
-          <p className="text-xs text-blue-700">
+          <p className="text-xs text-slate-400">
             Auto-calculated: Daily Rate × Hours Worked
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Overtime Pay</label>
+        <label className="text-sm font-medium text-slate-300">Overtime Pay</label>
         <input
           type="number"
           name="overtimePay"
@@ -255,13 +255,13 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setOvertimePay(e.target.value);
             setManualGrossPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">
-          Gross Pay {manualGrossPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        <label className="text-sm font-medium text-slate-300">
+          Gross Pay {manualGrossPay && <span className="text-xs text-violet-400">(Manual)</span>}
         </label>
         <input
           type="number"
@@ -275,17 +275,17 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setManualGrossPay(true);
             setManualNetPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
         {!manualGrossPay && (
-          <p className="text-xs text-blue-700">
+          <p className="text-xs text-slate-400">
             Auto-calculated: Basic Pay + Overtime Pay
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Cash Advance</label>
+        <label className="text-sm font-medium text-slate-300">Cash Advance</label>
         <input
           type="number"
           name="cashAdvance"
@@ -297,12 +297,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setCashAdvance(e.target.value);
             setManualDeductions(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">SSS</label>
+        <label className="text-sm font-medium text-slate-300">SSS</label>
         <input
           type="number"
           name="sss"
@@ -314,12 +314,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setSss(e.target.value);
             setManualDeductions(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">PhilHealth</label>
+        <label className="text-sm font-medium text-slate-300">PhilHealth</label>
         <input
           type="number"
           name="philhealth"
@@ -331,12 +331,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setPhilhealth(e.target.value);
             setManualDeductions(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Loan 1</label>
+        <label className="text-sm font-medium text-slate-300">Loan 1</label>
         <input
           type="number"
           name="loan1"
@@ -348,12 +348,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setLoan1(e.target.value);
             setManualDeductions(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Loan 2</label>
+        <label className="text-sm font-medium text-slate-300">Loan 2</label>
         <input
           type="number"
           name="loan2"
@@ -365,13 +365,13 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setLoan2(e.target.value);
             setManualDeductions(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">
-          Deductions {manualDeductions && <span className="text-xs text-blue-700">(Manual)</span>}
+        <label className="text-sm font-medium text-slate-300">
+          Deductions {manualDeductions && <span className="text-xs text-violet-400">(Manual)</span>}
         </label>
         <input
           type="number"
@@ -385,18 +385,18 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
             setManualDeductions(true);
             setManualNetPay(false);
           }}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
         {!manualDeductions && (
-          <p className="text-xs text-blue-700">
+          <p className="text-xs text-slate-400">
             Auto-calculated: Cash Advance + SSS + PhilHealth + Loan 1 + Loan 2
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">
-          Net Pay {manualNetPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        <label className="text-sm font-medium text-slate-300">
+          Net Pay {manualNetPay && <span className="text-xs text-violet-400">(Manual)</span>}
         </label>
         <input
           type="number"
@@ -405,10 +405,10 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
           required
           value={netPay}
           onChange={(e) => handleNetPayChange(e.target.value)}
-          className="border border-blue-500 rounded px-3 py-2"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
         {!manualNetPay && (
-          <p className="text-xs text-blue-700">
+          <p className="text-xs text-slate-400">
             Auto-calculated: Gross Pay - Deductions
           </p>
         )}
@@ -418,13 +418,13 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         <button
           type="button"
           onClick={onCancel}
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-700"
+          className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors duration-200"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
         >
           {payroll ? 'Update' : 'Create'}
         </button>

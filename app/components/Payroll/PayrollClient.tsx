@@ -153,20 +153,20 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {/* Controls */}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center flex-wrap">
             <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
-              <label className="text-sm font-medium text-blue-500">
+              <label className="text-sm font-medium text-slate-300">
                 Filter by Week:
               </label>
               {availableWeeks.length > 0 ? (
                 <select
                   value={selectedWeekDate}
                   onChange={(e) => setSelectedWeekDate(e.target.value)}
-                  className="border border-blue-500 rounded px-3 py-2 text-sm text-blue-700 bg-white"
+                  className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
                 >
                   {availableWeeks.map((weekDate) => {
                     const weekStart = getWeekStartDate(new Date(weekDate));
@@ -174,14 +174,14 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                     weekEnd.setDate(weekEnd.getDate() + 6);
                     const isCurrentWeek = weekDate === getCurrentWeekStart();
                     return (
-                      <option key={weekDate} value={weekDate}>
+                      <option key={weekDate} value={weekDate} className="bg-slate-800">
                         {weekStart.toLocaleDateString()} - {weekEnd.toLocaleDateString()}{isCurrentWeek ? ' (Current)' : ''}
                       </option>
                     );
                   })}
                 </select>
               ) : (
-                <div className="text-sm text-blue-700 bg-white border border-blue-500 rounded px-3 py-2">
+                <div className="text-sm text-slate-400 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2">
                   No payroll weeks available
                 </div>
               )}
@@ -195,7 +195,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                       alert('Current week does not have payroll records yet.');
                     }
                   }}
-                  className="bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-700 text-sm"
+                  className="bg-violet-600 hover:bg-violet-700 text-white px-3 py-2 rounded-lg transition-colors duration-200 text-sm"
                 >
                   Current Week
                 </button>
@@ -203,17 +203,17 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
             </div>
             
             <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
-              <label className="text-sm font-medium text-blue-500">
+              <label className="text-sm font-medium text-slate-300">
                 Filter by Employee:
               </label>
               <select
                 value={selectedEmployeeId}
                 onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                className="border border-blue-500 rounded px-3 py-2 text-sm text-blue-700 bg-white"
+                className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
-                <option value="all">All Employees</option>
+                <option value="all" className="bg-slate-800">All Employees</option>
                 {employees.map((employee) => (
-                  <option key={employee.id} value={employee.id}>
+                  <option key={employee.id} value={employee.id} className="bg-slate-800">
                     {employee.firstName} {employee.lastName}
                   </option>
                 ))}
@@ -224,13 +224,13 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
           <div className="flex gap-2">
             <button
               onClick={() => setShowWeeklyForm(true)}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm"
+              className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm"
             >
               Generate Weekly Payrolls
             </button>
             <button
               onClick={() => setShowCreateForm(true)}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm"
+              className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm"
             >
               Create Payroll
             </button>
@@ -238,9 +238,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
         </div>
         
         {/* Week Info Display */}
-        <div className="bg-blue-50 border border-blue-200 rounded p-3">
-          <p className="text-sm text-blue-700">
-            Showing payrolls for week: <strong>
+        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-lg p-4">
+          <p className="text-sm text-slate-300">
+            Showing payrolls for week: <strong className="text-violet-400">
               {(() => {
                 const weekStart = getWeekStartDate(new Date(selectedWeekDate));
                 const weekEnd = new Date(weekStart);
@@ -255,9 +255,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
       {/* Forms */}
       {showCreateForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Create Payroll</h3>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Create Payroll</h3>
             <PayrollForm
               employees={employees}
               onSubmit={handleCreate}
@@ -268,9 +268,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       )}
 
       {showWeeklyForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Generate Weekly Payrolls</h3>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Generate Weekly Payrolls</h3>
             <WeeklyGenerationForm
               onSubmit={handleGenerateWeekly}
               onCancel={() => setShowWeeklyForm(false)}
@@ -280,9 +280,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       )}
 
       {editingPayroll && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Update Payroll</h3>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Update Payroll</h3>
             <PayrollForm
               key={editingPayroll.id}
               employees={employees}
@@ -297,75 +297,77 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       {/* Payroll Table */}
       <div className="overflow-x-auto">
         {filteredPayrolls.length === 0 ? (
-          <div className="text-center py-10 text-blue-700 bg-white p-4 rounded">
+          <div className="text-center py-10 text-slate-400 bg-slate-800/50 border border-slate-700 rounded-xl p-6">
             No payroll records found for the selected week.
           </div>
         ) : (
-          <table className="w-full border-collapse border border-gray-300 bg-white">
-            <thead>
-              <tr className="bg-blue-100">
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Employee</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Date</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Daily Rate</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Hours</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Basic Pay</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Overtime</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Gross Pay</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Deductions</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Net Pay</th>
-                <th className="border border-gray-300 px-4 py-2 text-left text-blue-700">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredPayrolls.map((payroll) => (
-                <tr key={payroll.id} className="bg-white hover:bg-blue-200">
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    {payroll.employee.firstName} {payroll.employee.lastName}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    {new Date(payroll.date).toLocaleDateString()}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    ${(payroll.dailyRate ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    {(payroll.hoursWorked ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    ${(payroll.basicPay ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    ${(payroll.overtimePay ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    ${(payroll.grossPay ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700">
-                    ${(payroll.deductions ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-blue-700 font-semibold">
-                    ${(payroll.netPay ?? 0).toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setEditingPayroll(payroll)}
-                        className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(payroll.id)}
-                        className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-slate-900/50 border-b border-slate-700">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Employee</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Date</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Daily Rate</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Hours</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Basic Pay</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Overtime</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Gross Pay</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Deductions</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Net Pay</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredPayrolls.map((payroll) => (
+                  <tr key={payroll.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200">
+                    <td className="px-6 py-4 text-slate-300 font-medium">
+                      {payroll.employee.firstName} {payroll.employee.lastName}
+                    </td>
+                    <td className="px-6 py-4 text-slate-400">
+                      {new Date(payroll.date).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      ${(payroll.dailyRate ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      {(payroll.hoursWorked ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      ${(payroll.basicPay ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      ${(payroll.overtimePay ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      ${(payroll.grossPay ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">
+                      ${(payroll.deductions ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4 text-violet-400 font-semibold">
+                      ${(payroll.netPay ?? 0).toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setEditingPayroll(payroll)}
+                          className="bg-violet-600 hover:bg-violet-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(payroll.id)}
+                          className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

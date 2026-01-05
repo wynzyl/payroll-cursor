@@ -22,21 +22,21 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Week Date</label>
+        <label className="text-sm font-medium text-slate-300">Week Date</label>
         <input
           type="date"
           name="weekDate"
           required
           defaultValue={defaultDate}
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Select the date for the weekly payroll period
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Daily Rate</label>
+        <label className="text-sm font-medium text-slate-300">Default Daily Rate</label>
         <input
           type="number"
           name="defaultDailyRate"
@@ -44,15 +44,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default daily rate for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Hours Worked</label>
+        <label className="text-sm font-medium text-slate-300">Default Hours Worked</label>
         <input
           type="number"
           name="defaultHoursWorked"
@@ -60,15 +60,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default hours worked for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Overtime Pay</label>
+        <label className="text-sm font-medium text-slate-300">Default Overtime Pay</label>
         <input
           type="number"
           name="defaultOvertimePay"
@@ -76,15 +76,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default overtime pay for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Cash Advance</label>
+        <label className="text-sm font-medium text-slate-300">Default Cash Advance</label>
         <input
           type="number"
           name="defaultCashAdvance"
@@ -92,15 +92,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default cash advance for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default SSS</label>
+        <label className="text-sm font-medium text-slate-300">Default SSS</label>
         <input
           type="number"
           name="defaultSss"
@@ -108,15 +108,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default SSS for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default PhilHealth</label>
+        <label className="text-sm font-medium text-slate-300">Default PhilHealth</label>
         <input
           type="number"
           name="defaultPhilhealth"
@@ -124,15 +124,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default PhilHealth for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Loan 1</label>
+        <label className="text-sm font-medium text-slate-300">Default Loan 1</label>
         <input
           type="number"
           name="defaultLoan1"
@@ -140,15 +140,15 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default Loan 1 for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-blue-500">Default Loan 2</label>
+        <label className="text-sm font-medium text-slate-300">Default Loan 2</label>
         <input
           type="number"
           name="defaultLoan2"
@@ -156,21 +156,21 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           min="0"
           required
           defaultValue="0"
-          className="border border-blue-500 rounded px-3 py-2 text-blue-700 bg-white"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-slate-400">
           Default Loan 2 for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded p-3">
-        <p className="text-sm text-blue-700">
-          This will create a payroll record for <strong>all employees</strong> for the selected week.
+      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+        <p className="text-sm text-slate-300">
+          This will create a payroll record for <strong className="text-violet-400">all employees</strong> for the selected week.
           <br />
-          <strong>Note:</strong> Each employee's payroll will use their most recent payroll data. 
+          <strong className="text-violet-400">Note:</strong> Each employee's payroll will use their most recent payroll data. 
           Default values above are only used for employees with no previous payroll records.
           <br />
-          <strong>Important:</strong> Payrolls cannot be generated for a week that already has payroll records.
+          <strong className="text-violet-400">Important:</strong> Payrolls cannot be generated for a week that already has payroll records.
         </p>
       </div>
 
@@ -178,13 +178,13 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
         <button
           type="button"
           onClick={onCancel}
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-700"
+          className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors duration-200"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
         >
           Generate Payrolls
         </button>

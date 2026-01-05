@@ -1,40 +1,43 @@
 
 export default function Register() {
     return (
-      <div className="flex flex-col gap-4 p-10 mt-10">
-        <h2 className="text-3xl mt-10 text-blue-500 font-bold text-center">Register</h2>
-        <div className="bg-white p-6 rounded-lg max-w-md mx-auto w-full">
+      <div className="flex flex-col gap-6 px-4 sm:px-6 lg:px-8 py-8 min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+        <div className="text-center mb-6 pt-4">
+          <h2 className="text-4xl text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 font-bold mb-2">Register</h2>
+          <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full mx-auto"></div>
+        </div>
+        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-8 rounded-xl shadow-xl max-w-md mx-auto w-full">
           <form className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-blue-500">Name</label>
+              <label className="text-sm font-medium text-slate-300">Name</label>
               <input
                 type="text"
                 name="name"
                 required
-                className="border border-blue-500 rounded px-3 py-2"
+                className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-blue-500">Email</label>
+              <label className="text-sm font-medium text-slate-300">Email</label>
               <input
                 type="email"
                 name="email"
                 required
-                className="border border-blue-500 rounded px-3 py-2"
+                className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-blue-500">Password</label>
+              <label className="text-sm font-medium text-slate-300">Password</label>
               <input
                 type="password"
                 name="password"
                 required
-                className="border border-blue-500 rounded px-3 py-2"
+                className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <button
               type="submit"
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 mt-4"
+              className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 mt-4"
             >
               Register
             </button>

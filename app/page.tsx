@@ -2,22 +2,27 @@ import Link from 'next/link';
 
 export default async function Main() {
   return (
-    <main>
-      
-      <div className='flex flex-col  rounded-lg items-center justify-end  my-10 h-50 w-full'>
-      <h1 className='text-4xl  text-blue-500 font-bold '>Payroll Management System</h1>
+    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-4 sm:px-6 lg:px-8">
+      <div className='flex flex-col rounded-lg items-center justify-center pt-12 pb-8 w-full'>
+        <h1 className='text-5xl text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 font-bold mb-4'>
+          Payroll Management System
+        </h1>
+        <div className="h-1 w-24 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full"></div>
       </div> 
 
-      <div className= 'flex flex-col   items-center justify-start h-30 w-full'>
-        <p className='flex flex-col items-center justify-center text-[13px] text-blue-700 bg-white p-6 rounded-lg max-w-2xl'>
-          This system is designed to help you manage your employees and their payroll.
-        <br />You can add, edit, and delete employees, and view their payroll information.
-        <br />You can also view reports and generate payroll.
-        <br />You can also view settings and manage your system.
-        </p>  
+      <div className='flex flex-col items-center justify-start w-full px-4 pb-8'>
+        <div className='flex flex-col items-center justify-center text-slate-300 bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-8 rounded-xl max-w-3xl shadow-xl'>
+          <p className='text-lg leading-relaxed text-center'>
+            This system is designed to help you manage your employees and their payroll.
+            <br className="my-2" />
+            You can add, edit, and delete employees, and view their payroll information.
+            <br className="my-2" />
+            You can also view reports and generate payroll.
+            <br className="my-2" />
+            You can also view settings and manage your system.
+          </p>  
+        </div>
       </div>
-     
-      
     </main>
   );
 }
