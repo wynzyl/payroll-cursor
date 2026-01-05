@@ -32,10 +32,24 @@ export default async function Payroll() {
 
     // Serialize dates to strings for client component
     const serializedPayrolls = payrolls.map(payroll => ({
-      ...payroll,
+      id: payroll.id,
+      employeeId: payroll.employeeId,
+      dailyRate: payroll.dailyRate,
+      hoursWorked: payroll.hoursWorked,
+      basicPay: payroll.basicPay,
+      overtimePay: payroll.overtimePay,
+      grossPay: payroll.grossPay,
+      cashAdvance: payroll.cashAdvance,
+      sss: payroll.sss,
+      philhealth: payroll.philhealth,
+      loan1: payroll.loan1,
+      loan2: payroll.loan2,
+      deductions: payroll.deductions,
+      netPay: payroll.netPay,
       date: payroll.date.toISOString(),
       createdAt: payroll.createdAt.toISOString(),
       updatedAt: payroll.updatedAt.toISOString(),
+      employee: payroll.employee,
     }));
 
     return (

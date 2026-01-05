@@ -53,6 +53,16 @@ export async function generateWeeklyPayrolls(formData: FormData) {
     const lastPayroll = await prisma.payroll.findFirst({
       where: { employeeId: employee.id },
       orderBy: { date: 'desc' },
+      select: {
+        dailyRate: true,
+        hoursWorked: true,
+        overtimePay: true,
+        cashAdvance: true,
+        sss: true,
+        philhealth: true,
+        loan1: true,
+        loan2: true,
+      },
     });
     
     // Use previous payroll data if available, otherwise use form defaults

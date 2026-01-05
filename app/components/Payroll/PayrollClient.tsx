@@ -255,9 +255,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
       {/* Forms */}
       {showCreateForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold text-blue-500 mb-4">Create Payroll</h3>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Create Payroll</h3>
             <PayrollForm
               employees={employees}
               onSubmit={handleCreate}
@@ -268,9 +268,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       )}
 
       {showWeeklyForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold text-blue-500 mb-4">Generate Weekly Payrolls</h3>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Generate Weekly Payrolls</h3>
             <WeeklyGenerationForm
               onSubmit={handleGenerateWeekly}
               onCancel={() => setShowWeeklyForm(false)}
@@ -280,10 +280,11 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       )}
 
       {editingPayroll && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold text-blue-500 mb-4">Update Payroll</h3>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8">
+          <div className="bg-white p-6 rounded-lg max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-blue-500 mb-4 sticky top-0 bg-white pb-2 border-b">Update Payroll</h3>
             <PayrollForm
+              key={editingPayroll.id}
               employees={employees}
               payroll={editingPayroll || undefined}
               onSubmit={handleUpdate}

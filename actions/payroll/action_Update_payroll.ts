@@ -32,10 +32,16 @@ export async function updatePayroll(id: string, formData: FormData) {
   // Calculate netPay: grossPay - deductions
   const netPay = netPayInput ? parseFloat(netPayInput) : grossPay - deductions;
   
+  // Get current payroll to check if employeeId changed
+  const currentPayroll = await prisma.payroll.findUnique({
+    where: { id },
+    select: { employeeId: true },
+  });
+  
+  // Update all fields except employeeId first
   await prisma.payroll.update({
     where: { id },
     data: {
-      employeeId,
       dailyRate,
       hoursWorked,
       basicPay,
@@ -51,6 +57,15 @@ export async function updatePayroll(id: string, formData: FormData) {
       date: date ? new Date(date) : new Date(),
     },
   });
+  
+  // Update employeeId separately if it changed using raw SQL (workaround for Prisma client issue)
+  if (!currentPayroll || currentPayroll.employeeId !== employeeId) {
+    await prisma.$executeRaw`
+      UPDATE "Payroll" 
+      SET "employeeId" = ${employeeId} 
+      WHERE id = ${id}
+    `;
+  }
   
   revalidatePath('/components/Payroll');
 }

@@ -51,6 +51,46 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   const [manualGrossPay, setManualGrossPay] = useState(false);
   const [manualDeductions, setManualDeductions] = useState(false);
 
+  // Update form fields when payroll prop changes (for editing different records)
+  useEffect(() => {
+    if (payroll) {
+      setDailyRate(payroll.dailyRate?.toString() || '');
+      setHoursWorked(payroll.hoursWorked?.toString() || '');
+      setBasicPay(payroll.basicPay?.toString() || '');
+      setOvertimePay(payroll.overtimePay?.toString() || '');
+      setGrossPay(payroll.grossPay?.toString() || '');
+      setCashAdvance(payroll.cashAdvance?.toString() || '');
+      setSss(payroll.sss?.toString() || '');
+      setPhilhealth(payroll.philhealth?.toString() || '');
+      setLoan1(payroll.loan1?.toString() || '');
+      setLoan2(payroll.loan2?.toString() || '');
+      setDeductions(payroll.deductions?.toString() || '');
+      setNetPay(payroll.netPay?.toString() || '');
+      setManualNetPay(false);
+      setManualBasicPay(false);
+      setManualGrossPay(false);
+      setManualDeductions(false);
+    } else {
+      // Reset form when creating new payroll
+      setDailyRate('');
+      setHoursWorked('');
+      setBasicPay('');
+      setOvertimePay('');
+      setGrossPay('');
+      setCashAdvance('');
+      setSss('');
+      setPhilhealth('');
+      setLoan1('');
+      setLoan2('');
+      setDeductions('');
+      setNetPay('');
+      setManualNetPay(false);
+      setManualBasicPay(false);
+      setManualGrossPay(false);
+      setManualDeductions(false);
+    }
+  }, [payroll?.id]);
+
   // Calculate basicPay when dailyRate or hoursWorked change (unless manually overridden)
   useEffect(() => {
     if (!manualBasicPay && dailyRate && hoursWorked) {
@@ -113,12 +153,13 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     : new Date().toISOString().split('T')[0];
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-4">
       <div className="flex flex-col gap-2">
         <label className="text-sm font-medium text-blue-500">Employee</label>
         <select
           name="employeeId"
           required
+          key={payroll?.employeeId || 'new'}
           defaultValue={payroll?.employeeId || ''}
           className="border border-blue-500 rounded px-3 py-2"
         >
