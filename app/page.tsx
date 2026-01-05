@@ -9,12 +9,11 @@ export default async function Main() {
       </div> 
 
       <div className= 'flex flex-col   items-center justify-start h-30 w-full'>
-        <p className='flex flex-col items-center justify-center text-[13px] text-gray-500'>
+        <p className='flex flex-col items-center justify-center text-[13px] text-blue-700 bg-white p-6 rounded-lg max-w-2xl'>
           This system is designed to help you manage your employees and their payroll.
         <br />You can add, edit, and delete employees, and view their payroll information.
         <br />You can also view reports and generate payroll.
         <br />You can also view settings and manage your system.
-        <br />You can also view reports and generate payroll.
         </p>  
       </div>
      

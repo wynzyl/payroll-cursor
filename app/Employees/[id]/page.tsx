@@ -27,8 +27,8 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
     
      
       <div className="flex flex-col gap-4 min-h-screen py-10">
-       <h2 className='flex ml-10 mt-10 py-5 text-2xl font-bold'>Employee Details</h2>
-       <form action={updateEmployeeWithId} className='flex flex-col gap-4 max-h-60 max-w-2xl px-5 mx-5'>
+       <h2 className='flex ml-10 mt-10 py-5 text-2xl font-bold text-blue-500'>Employee Details</h2>
+       <form action={updateEmployeeWithId} className='flex flex-col gap-4 max-h-60 max-w-2xl px-5 mx-5 bg-white p-6 rounded-lg'>
          
          <div >
         

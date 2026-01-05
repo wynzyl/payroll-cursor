@@ -1,0 +1,394 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface Payroll {
+  id: string;
+  employeeId: string;
+  dailyRate: number;
+  hoursWorked: number;
+  basicPay: number;
+  overtimePay: number;
+  grossPay: number;
+  cashAdvance: number;
+  sss: number;
+  philhealth: number;
+  loan1: number;
+  loan2: number;
+  deductions: number;
+  netPay: number;
+  date: string; // ISO string
+}
+
+interface PayrollFormProps {
+  employees: Employee[];
+  payroll?: Payroll;
+  onSubmit: (formData: FormData) => void;
+  onCancel: () => void;
+}
+
+export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: PayrollFormProps) {
+  const [dailyRate, setDailyRate] = useState(payroll?.dailyRate?.toString() || '');
+  const [hoursWorked, setHoursWorked] = useState(payroll?.hoursWorked?.toString() || '');
+  const [basicPay, setBasicPay] = useState(payroll?.basicPay?.toString() || '');
+  const [overtimePay, setOvertimePay] = useState(payroll?.overtimePay?.toString() || '');
+  const [grossPay, setGrossPay] = useState(payroll?.grossPay?.toString() || '');
+  const [cashAdvance, setCashAdvance] = useState(payroll?.cashAdvance?.toString() || '');
+  const [sss, setSss] = useState(payroll?.sss?.toString() || '');
+  const [philhealth, setPhilhealth] = useState(payroll?.philhealth?.toString() || '');
+  const [loan1, setLoan1] = useState(payroll?.loan1?.toString() || '');
+  const [loan2, setLoan2] = useState(payroll?.loan2?.toString() || '');
+  const [deductions, setDeductions] = useState(payroll?.deductions?.toString() || '');
+  const [netPay, setNetPay] = useState(payroll?.netPay?.toString() || '');
+  const [manualNetPay, setManualNetPay] = useState(false);
+  const [manualBasicPay, setManualBasicPay] = useState(false);
+  const [manualGrossPay, setManualGrossPay] = useState(false);
+  const [manualDeductions, setManualDeductions] = useState(false);
+
+  // Calculate basicPay when dailyRate or hoursWorked change (unless manually overridden)
+  useEffect(() => {
+    if (!manualBasicPay && dailyRate && hoursWorked) {
+      const calculated = parseFloat(dailyRate) * parseFloat(hoursWorked);
+      if (!isNaN(calculated)) {
+        setBasicPay(calculated.toString());
+      }
+    }
+  }, [dailyRate, hoursWorked, manualBasicPay]);
+
+  // Calculate grossPay when basicPay or overtimePay change (unless manually overridden)
+  useEffect(() => {
+    if (!manualGrossPay && basicPay && overtimePay !== '') {
+      const calculated = parseFloat(basicPay) + parseFloat(overtimePay || '0');
+      if (!isNaN(calculated)) {
+        setGrossPay(calculated.toString());
+      }
+    }
+  }, [basicPay, overtimePay, manualGrossPay]);
+
+  // Calculate deductions when individual deduction fields change (unless manually overridden)
+  useEffect(() => {
+    if (!manualDeductions) {
+      const calculated = 
+        parseFloat(cashAdvance || '0') +
+        parseFloat(sss || '0') +
+        parseFloat(philhealth || '0') +
+        parseFloat(loan1 || '0') +
+        parseFloat(loan2 || '0');
+      if (!isNaN(calculated)) {
+        setDeductions(calculated.toString());
+      }
+    }
+  }, [cashAdvance, sss, philhealth, loan1, loan2, manualDeductions]);
+
+  // Calculate netPay when grossPay or deductions change (unless manually overridden)
+  useEffect(() => {
+    if (!manualNetPay && grossPay && deductions) {
+      const calculated = parseFloat(grossPay) - parseFloat(deductions);
+      if (!isNaN(calculated)) {
+        setNetPay(calculated.toString());
+      }
+    }
+  }, [grossPay, deductions, manualNetPay]);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    onSubmit(formData);
+  };
+
+  const handleNetPayChange = (value: string) => {
+    setNetPay(value);
+    setManualNetPay(true);
+  };
+
+  // Get default date (today or payroll date)
+  const defaultDate = payroll 
+    ? new Date(payroll.date).toISOString().split('T')[0]
+    : new Date().toISOString().split('T')[0];
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Employee</label>
+        <select
+          name="employeeId"
+          required
+          defaultValue={payroll?.employeeId || ''}
+          className="border border-blue-500 rounded px-3 py-2"
+        >
+          <option value="">Select Employee</option>
+          {employees.map((employee) => (
+            <option key={employee.id} value={employee.id}>
+              {employee.firstName} {employee.lastName}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Date</label>
+        <input
+          type="date"
+          name="date"
+          required
+          defaultValue={defaultDate}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Daily Rate</label>
+        <input
+          type="number"
+          name="dailyRate"
+          step="0.01"
+          min="0"
+          required
+          value={dailyRate}
+          onChange={(e) => {
+            setDailyRate(e.target.value);
+            setManualBasicPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Hours Worked</label>
+        <input
+          type="number"
+          name="hoursWorked"
+          step="0.01"
+          min="0"
+          required
+          value={hoursWorked}
+          onChange={(e) => {
+            setHoursWorked(e.target.value);
+            setManualBasicPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">
+          Basic Pay {manualBasicPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        </label>
+        <input
+          type="number"
+          name="basicPay"
+          step="0.01"
+          min="0"
+          required
+          value={basicPay}
+          onChange={(e) => {
+            setBasicPay(e.target.value);
+            setManualBasicPay(true);
+            setManualGrossPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+        {!manualBasicPay && (
+          <p className="text-xs text-blue-700">
+            Auto-calculated: Daily Rate × Hours Worked
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Overtime Pay</label>
+        <input
+          type="number"
+          name="overtimePay"
+          step="0.01"
+          min="0"
+          required
+          value={overtimePay}
+          onChange={(e) => {
+            setOvertimePay(e.target.value);
+            setManualGrossPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">
+          Gross Pay {manualGrossPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        </label>
+        <input
+          type="number"
+          name="grossPay"
+          step="0.01"
+          min="0"
+          required
+          value={grossPay}
+          onChange={(e) => {
+            setGrossPay(e.target.value);
+            setManualGrossPay(true);
+            setManualNetPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+        {!manualGrossPay && (
+          <p className="text-xs text-blue-700">
+            Auto-calculated: Basic Pay + Overtime Pay
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Cash Advance</label>
+        <input
+          type="number"
+          name="cashAdvance"
+          step="0.01"
+          min="0"
+          required
+          value={cashAdvance}
+          onChange={(e) => {
+            setCashAdvance(e.target.value);
+            setManualDeductions(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">SSS</label>
+        <input
+          type="number"
+          name="sss"
+          step="0.01"
+          min="0"
+          required
+          value={sss}
+          onChange={(e) => {
+            setSss(e.target.value);
+            setManualDeductions(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">PhilHealth</label>
+        <input
+          type="number"
+          name="philhealth"
+          step="0.01"
+          min="0"
+          required
+          value={philhealth}
+          onChange={(e) => {
+            setPhilhealth(e.target.value);
+            setManualDeductions(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Loan 1</label>
+        <input
+          type="number"
+          name="loan1"
+          step="0.01"
+          min="0"
+          required
+          value={loan1}
+          onChange={(e) => {
+            setLoan1(e.target.value);
+            setManualDeductions(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">Loan 2</label>
+        <input
+          type="number"
+          name="loan2"
+          step="0.01"
+          min="0"
+          required
+          value={loan2}
+          onChange={(e) => {
+            setLoan2(e.target.value);
+            setManualDeductions(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">
+          Deductions {manualDeductions && <span className="text-xs text-blue-700">(Manual)</span>}
+        </label>
+        <input
+          type="number"
+          name="deductions"
+          step="0.01"
+          min="0"
+          required
+          value={deductions}
+          onChange={(e) => {
+            setDeductions(e.target.value);
+            setManualDeductions(true);
+            setManualNetPay(false);
+          }}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+        {!manualDeductions && (
+          <p className="text-xs text-blue-700">
+            Auto-calculated: Cash Advance + SSS + PhilHealth + Loan 1 + Loan 2
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-blue-500">
+          Net Pay {manualNetPay && <span className="text-xs text-blue-700">(Manual)</span>}
+        </label>
+        <input
+          type="number"
+          name="netPay"
+          step="0.01"
+          required
+          value={netPay}
+          onChange={(e) => handleNetPayChange(e.target.value)}
+          className="border border-blue-500 rounded px-3 py-2"
+        />
+        {!manualNetPay && (
+          <p className="text-xs text-blue-700">
+            Auto-calculated: Gross Pay - Deductions
+          </p>
+        )}
+      </div>
+
+      <div className="flex gap-2 justify-end mt-4">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-700"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+          {payroll ? 'Update' : 'Create'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
