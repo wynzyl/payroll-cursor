@@ -24,12 +24,14 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
   }
 
   return (
-    <div className="flex flex-col gap-6 min-h-screen px-4 sm:px-6 lg:px-8 py-8 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
-      <div className="pt-4">
-        <h2 className='text-4xl text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 font-bold mb-2'>Employee Details</h2>
-        <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full"></div>
-      </div>
-      <form action={updateEmployeeWithId} className='flex flex-col gap-4 max-w-2xl bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-6 rounded-xl shadow-xl'>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
+        <div className="flex flex-col gap-6">
+          <div className="pt-4">
+            <h2 className='text-4xl text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 font-bold mb-2'>Employee Details</h2>
+            <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full"></div>
+          </div>
+          <form action={updateEmployeeWithId} className='flex flex-col gap-4 max-w-2xl mx-auto bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-6 rounded-xl shadow-xl'>
         <div>
           <div className='flex justify-center flex-col py-2'>
             <label className='text-sm font-medium text-slate-300 mb-1'>First Name</label>
@@ -79,6 +81,8 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
           Update Employee
         </button>
       </form>
+        </div>
+      </div>
     </div>
   );
 } 

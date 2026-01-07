@@ -5,74 +5,66 @@ interface NavbarProps {
   className?: string;
 }
 
+const navigationLinks = [
+  { href: "/", label: "Home" },
+  { href: "/components/Employees", label: "Employees" },
+  { href: "/components/Payroll", label: "Payroll" },
+  { href: "/components/Reports", label: "Reports" },
+  { href: "/components/Settings", label: "Settings" },
+];
+
+const authLinks = [
+  { href: "/components/Login", label: "Login" },
+  { href: "/components/Register", label: "Register", isButton: true },
+];
+
+const linkBaseClasses = "text-sm font-medium tracking-wide text-slate-400 hover:text-slate-100 transition-all duration-200 ease-in-out";
+const buttonClasses = "text-sm font-semibold tracking-wide text-slate-100 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 px-5 py-2 rounded-lg transition-all duration-200 ease-in-out shadow-sm";
+
 export default function Navbar() {
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 bg-slate-900/60 backdrop-blur-xl border-b border-slate-800/30">
+    <header className="fixed top-0 left-1 right-0 z-50 bg-[#0f172a]/70 backdrop-blur-md border-b border-slate-800/50">
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 xl:px-20">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-16">
           {/* Logo and Navigation Links */}
           <div className="flex items-center">
-            <div className="mr-12">
+            <Link href="/" className="flex items-center group mr-16">
               <Image 
-                className="h-7 w-7" 
+                className="p-4 h-8 w-8 transition-transform duration-300 group-hover:scale-105" 
                 src="/YambanLogo.jpg" 
                 alt="logo" 
-                width={28} 
-                height={28} 
+                width={32} 
+                height={32} 
               />
-            </div>
+            </Link>
             
-            <div className="hidden md:flex items-center space-x-8">
-              <Link 
-                href="/" 
-                className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-              >
-                Home
-              </Link>
-              <Link 
-                href="/Employees" 
-                className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-              >
-                Employees
-              </Link>
-              <Link 
-                href="/components/Payroll" 
-                className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-              >
-                Payroll
-              </Link>
-              <Link 
-                href="/components/Reports" 
-                className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-              >
-                Reports
-              </Link>
-              <Link 
-                href="/components/Settings" 
-                className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-              >
-                Settings
-              </Link>
-            </div>
+            <nav className="hidden md:flex items-center gap-10">
+              {navigationLinks.map((link) => (
+                <Link 
+                  key={link.href}
+                  href={link.href} 
+                  className={linkBaseClasses}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           </div>
           
           {/* Auth Links */}
-          <div className="flex items-center space-x-6">
-            <Link 
-              href="/components/Login" 
-              className="text-sm text-slate-500 hover:text-slate-100 transition-colors duration-150"
-            >
-              Login
-            </Link>
-            <Link 
-              href="/components/Register" 
-              className="text-sm text-slate-100 bg-slate-800/40 hover:bg-slate-800/60 px-4 py-1.5 rounded transition-all duration-150"
-            >
-              Register
-            </Link>
+          <div className="flex items-center gap-6">
+            {authLinks.map((link) => (
+              <Link 
+                key={link.href}
+                href={link.href} 
+                className={link.isButton ? buttonClasses : linkBaseClasses}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
