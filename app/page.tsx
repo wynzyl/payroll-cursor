@@ -6,12 +6,12 @@ const HomePage = () => {
     <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-6">
       <div className="max-w-4xl w-full text-center space-y-8">
         <div className="space-y-4">
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-center">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500">
               Employee Management
             </span>
             <br />
-            <span className="text-slate-100 p-4">System</span>
+            <span className="text-slate-100">System</span>
           </h1>
           <p className="text-xl text-slate-400 max-w-2xl mx-auto px-4 pt-4">
             A comprehensive solution for monitoring employees, managing payroll, and generating detailed reports for your organization.

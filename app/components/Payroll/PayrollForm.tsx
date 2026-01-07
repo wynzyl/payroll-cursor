@@ -12,7 +12,7 @@ interface Payroll {
   id: string;
   employeeId: string;
   dailyRate: number;
-  hoursWorked: number;
+  daysWorked: number;
   basicPay: number;
   overtimePay: number;
   grossPay: number;
@@ -35,7 +35,7 @@ interface PayrollFormProps {
 
 export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: PayrollFormProps) {
   const [dailyRate, setDailyRate] = useState(payroll?.dailyRate?.toString() || '');
-  const [hoursWorked, setHoursWorked] = useState(payroll?.hoursWorked?.toString() || '');
+  const [daysWorked, setDaysWorked] = useState(payroll?.daysWorked?.toString() || '');
   const [basicPay, setBasicPay] = useState(payroll?.basicPay?.toString() || '');
   const [overtimePay, setOvertimePay] = useState(payroll?.overtimePay?.toString() || '');
   const [grossPay, setGrossPay] = useState(payroll?.grossPay?.toString() || '');
@@ -55,7 +55,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   useEffect(() => {
     if (payroll) {
       setDailyRate(payroll.dailyRate?.toString() || '');
-      setHoursWorked(payroll.hoursWorked?.toString() || '');
+      setDaysWorked(payroll.daysWorked?.toString() || '');
       setBasicPay(payroll.basicPay?.toString() || '');
       setOvertimePay(payroll.overtimePay?.toString() || '');
       setGrossPay(payroll.grossPay?.toString() || '');
@@ -73,7 +73,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     } else {
       // Reset form when creating new payroll
       setDailyRate('');
-      setHoursWorked('');
+      setDaysWorked('');
       setBasicPay('');
       setOvertimePay('');
       setGrossPay('');
@@ -91,15 +91,15 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     }
   }, [payroll?.id]);
 
-  // Calculate basicPay when dailyRate or hoursWorked change (unless manually overridden)
+  // Calculate basicPay when dailyRate or daysWorked change (unless manually overridden)
   useEffect(() => {
-    if (!manualBasicPay && dailyRate && hoursWorked) {
-      const calculated = parseFloat(dailyRate) * parseFloat(hoursWorked);
+    if (!manualBasicPay && dailyRate && daysWorked) {
+      const calculated = parseFloat(dailyRate) * parseFloat(daysWorked);
       if (!isNaN(calculated)) {
         setBasicPay(calculated.toString());
       }
     }
-  }, [dailyRate, hoursWorked, manualBasicPay]);
+  }, [dailyRate, daysWorked, manualBasicPay]);
 
   // Calculate grossPay when basicPay or overtimePay change (unless manually overridden)
   useEffect(() => {
@@ -192,6 +192,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
           min="0"
           required
           value={dailyRate}
+          
           onChange={(e) => {
             setDailyRate(e.target.value);
             setManualBasicPay(false);
@@ -201,16 +202,16 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-slate-300">Hours Worked</label>
+        <label className="text-sm font-medium text-slate-300">Days Worked</label>
         <input
           type="number"
-          name="hoursWorked"
+          name="daysWorked"
           step="0.01"
           min="0"
           required
-          value={hoursWorked}
+          value={daysWorked}
           onChange={(e) => {
-            setHoursWorked(e.target.value);
+            setDaysWorked(e.target.value);
             setManualBasicPay(false);
           }}
           className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
@@ -237,7 +238,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         />
         {!manualBasicPay && (
           <p className="text-xs text-slate-400">
-            Auto-calculated: Daily Rate × Hours Worked
+            Auto-calculated: Daily Rate × Days Worked
           </p>
         )}
       </div>

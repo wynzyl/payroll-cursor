@@ -24,6 +24,14 @@ body {
   min-height: 100vh;
 }
 
+/* Ensure headings are visible */
+h1, h2, h3, h4, h5, h6 {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  color: inherit;
+}
+
 .container {
   @apply mx-auto px-4 sm:px-6 lg:px-8;
 }

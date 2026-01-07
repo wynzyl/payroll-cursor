@@ -20,6 +20,6 @@ export async function updateEmployee(id: string, formData: FormData) {
       },
     });
   
-    revalidatePath(`/Employees/${id}`);
-    redirect(`/Employees`);
+    revalidatePath(`/components/Employees/${id}`);
+    redirect(`/components/Employees`);
 }

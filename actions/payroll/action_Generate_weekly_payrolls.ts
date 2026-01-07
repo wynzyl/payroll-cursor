@@ -16,7 +16,7 @@ function getWeekStartDate(date: Date): Date {
 export async function generateWeeklyPayrolls(formData: FormData) {
   const weekDate = formData.get('weekDate') as string;
   const defaultDailyRate = parseFloat(formData.get('defaultDailyRate') as string) || 0;
-  const defaultHoursWorked = parseFloat(formData.get('defaultHoursWorked') as string) || 0;
+  const defaultDaysWorked = parseFloat(formData.get('defaultDaysWorked') as string) || 0;
   const defaultOvertimePay = parseFloat(formData.get('defaultOvertimePay') as string) || 0;
   const defaultCashAdvance = parseFloat(formData.get('defaultCashAdvance') as string) || 0;
   const defaultSss = parseFloat(formData.get('defaultSss') as string) || 0;
@@ -50,24 +50,37 @@ export async function generateWeeklyPayrolls(formData: FormData) {
   // For each employee, get their most recent payroll to use as defaults
   const payrollPromises = employees.map(async (employee) => {
     // Find the most recent payroll for this employee
-    const lastPayroll = await prisma.payroll.findFirst({
-      where: { employeeId: employee.id },
-      orderBy: { date: 'desc' },
-      select: {
-        dailyRate: true,
-        hoursWorked: true,
-        overtimePay: true,
-        cashAdvance: true,
-        sss: true,
-        philhealth: true,
-        loan1: true,
-        loan2: true,
-      },
-    });
+    // Column should be renamed to daysWorked by now (migration runs in create/update actions)
+    const lastPayrollRaw = await prisma.$queryRaw<Array<{
+      dailyRate: number;
+      daysWorked: number | null;
+      overtimePay: number;
+      cashAdvance: number;
+      sss: number;
+      philhealth: number;
+      loan1: number;
+      loan2: number;
+    }>>`
+      SELECT 
+        "dailyRate",
+        "daysWorked",
+        "overtimePay",
+        "cashAdvance",
+        "sss",
+        "philhealth",
+        "loan1",
+        "loan2"
+      FROM "Payroll"
+      WHERE "employeeId" = ${employee.id}
+      ORDER BY "date" DESC
+      LIMIT 1
+    `;
+    
+    const lastPayroll = lastPayrollRaw[0];
     
     // Use previous payroll data if available, otherwise use form defaults
     const dailyRate = lastPayroll ? lastPayroll.dailyRate : defaultDailyRate;
-    const hoursWorked = lastPayroll ? lastPayroll.hoursWorked : defaultHoursWorked;
+    const daysWorked = lastPayroll ? (lastPayroll.daysWorked ?? defaultDaysWorked) : defaultDaysWorked;
     const overtimePay = lastPayroll ? lastPayroll.overtimePay : defaultOvertimePay;
     const cashAdvance = lastPayroll ? lastPayroll.cashAdvance : defaultCashAdvance;
     const sss = lastPayroll ? lastPayroll.sss : defaultSss;
@@ -76,7 +89,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
     const loan2 = lastPayroll ? lastPayroll.loan2 : defaultLoan2;
     
     // Calculate computed fields
-    const basicPay = dailyRate * hoursWorked;
+    const basicPay = dailyRate * daysWorked;
     const grossPay = basicPay + overtimePay;
     const deductions = sss + philhealth + loan1 + loan2 + cashAdvance;
     const netPay = grossPay - deductions;
@@ -85,7 +98,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
       data: {
         employeeId: employee.id,
         dailyRate,
-        hoursWorked,
+        daysWorked,
         basicPay,
         overtimePay,
         grossPay,

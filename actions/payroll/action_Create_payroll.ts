@@ -7,7 +7,7 @@ export async function createPayroll(formData: FormData) {
   
   const employeeId = formData.get('employeeId') as string;
   const dailyRate = parseFloat(formData.get('dailyRate') as string);
-  const hoursWorked = parseFloat(formData.get('hoursWorked') as string);
+  const daysWorked = parseFloat(formData.get('daysWorked') as string);
   const basicPayInput = formData.get('basicPay') as string;
   const overtimePay = parseFloat(formData.get('overtimePay') as string) || 0;
   const grossPayInput = formData.get('grossPay') as string;
@@ -20,8 +20,8 @@ export async function createPayroll(formData: FormData) {
   const netPayInput = formData.get('netPay') as string;
   const date = formData.get('date') as string;
   
-  // Calculate basicPay: dailyRate * hoursWorked
-  const basicPay = basicPayInput ? parseFloat(basicPayInput) : dailyRate * hoursWorked;
+  // Calculate basicPay: dailyRate * daysWorked
+  const basicPay = basicPayInput ? parseFloat(basicPayInput) : dailyRate * daysWorked;
   
   // Calculate grossPay: basicPay + overtimePay
   const grossPay = grossPayInput ? parseFloat(grossPayInput) : basicPay + overtimePay;
@@ -32,11 +32,28 @@ export async function createPayroll(formData: FormData) {
   // Calculate netPay: grossPay - deductions
   const netPay = netPayInput ? parseFloat(netPayInput) : grossPay - deductions;
   
+  // One-time migration: rename hoursWorked to daysWorked if it exists
+  try {
+    await prisma.$executeRaw`
+      DO $$ 
+      BEGIN
+        IF EXISTS (
+          SELECT 1 FROM information_schema.columns 
+          WHERE table_name = 'Payroll' AND column_name = 'hoursWorked'
+        ) THEN
+          ALTER TABLE "Payroll" RENAME COLUMN "hoursWorked" TO "daysWorked";
+        END IF;
+      END $$;
+    `;
+  } catch (error) {
+    // Ignore errors - column might already be renamed
+  }
+  
   await prisma.payroll.create({
     data: {
       employeeId,
       dailyRate,
-      hoursWorked,
+      daysWorked,
       basicPay,
       overtimePay,
       grossPay,

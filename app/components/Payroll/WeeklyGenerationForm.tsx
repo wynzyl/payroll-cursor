@@ -52,10 +52,10 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-slate-300">Default Hours Worked</label>
+        <label className="text-sm font-medium text-slate-300">Default Days Worked</label>
         <input
           type="number"
-          name="defaultHoursWorked"
+          name="defaultDaysWorked"
           step="0.01"
           min="0"
           required
@@ -63,7 +63,7 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
           className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
         <p className="text-xs text-slate-400">
-          Default hours worked for employees with no previous payroll (otherwise uses their last payroll amount)
+          Default days worked for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 

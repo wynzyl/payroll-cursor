@@ -28,9 +28,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo and Navigation Links */}
           <div className="flex items-center">
-            <Link href="/" className="flex items-center group mr-16">
+            <Link href="/" className="flex items-center group mr-16 p-4">
               <Image 
-                className="p-4 h-8 w-8 transition-transform duration-300 group-hover:scale-105" 
+                className=" h-8 w-8 transition-transform duration-300 group-hover:scale-105" 
                 src="/YambanLogo.jpg" 
                 alt="logo" 
                 width={32} 
@@ -38,7 +38,7 @@ export default function Navbar() {
               />
             </Link>
             
-            <nav className="hidden md:flex items-center gap-10">
+            <nav className="hidden md:flex items-center gap-16">
               {navigationLinks.map((link) => (
                 <Link 
                   key={link.href}
@@ -52,7 +52,7 @@ export default function Navbar() {
           </div>
           
           {/* Auth Links */}
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-16">
             {authLinks.map((link) => (
               <Link 
                 key={link.href}

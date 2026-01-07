@@ -26,8 +26,8 @@ model Payroll {
   employeeId  String
   employee    Employee @relation(fields: [employeeId], references: [id])
   dailyRate   Float
-  hoursWorked Float
-  basicPay    Float // dailyRate * hoursWorked
+  daysWorked  Float
+  basicPay    Float // dailyRate * daysWorked
   overtimePay Float
   grossPay    Float // basicPay + overtimePay
   cashAdvance Float

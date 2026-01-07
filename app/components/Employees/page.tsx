@@ -16,7 +16,7 @@ export default async function EmployeesPage() {
       updatedAt: true,
     },
     orderBy: {
-      lastName: 'asc',
+      position: 'asc',
     },
     });
   
@@ -26,14 +26,16 @@ export default async function EmployeesPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
         <div className="flex flex-col gap-6">
-          <div className="text-center mb-6 pt-4">
-            <h2 className="text-4xl text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 font-bold mb-2">Employees</h2>
+          <div className="text-center mb-6 pt-4 relative z-10">
+            <h1 className="text-4xl font-bold mb-2 block" style={{ color: '#a78bfa', visibility: 'visible', opacity: 1 }}>
+              Employees
+            </h1>
             <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full mx-auto"></div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto px-4">
             <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className=" overflow-x-auto px-4">
+                <table className="w-full p-4">
                   <thead>
                     <tr className="bg-slate-900/50 border-b border-slate-700">
                       <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Name</th>

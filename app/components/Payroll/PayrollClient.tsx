@@ -19,7 +19,7 @@ interface Payroll {
   id: string;
   employeeId: string;
   dailyRate: number;
-  hoursWorked: number;
+  daysWorked: number;
   basicPay: number;
   overtimePay: number;
   grossPay: number;
@@ -54,6 +54,14 @@ function getCurrentWeekStart(): string {
   const today = new Date();
   const weekStart = getWeekStartDate(today);
   return weekStart.toISOString().split('T')[0];
+}
+
+// Helper function to format currency with commas
+function formatCurrency(value: number | null | undefined): string {
+  return (value ?? 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 export default function PayrollClient({ initialPayrolls, employees }: PayrollClientProps) {
@@ -307,14 +315,14 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                 <tr className="bg-slate-900/50 border-b border-slate-700">
                   <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Employee</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Date</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Daily Rate</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Hours</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Basic Pay</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Overtime</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Gross Pay</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Deductions</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Net Pay</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Actions</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Daily Rate</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Days</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Basic Pay</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Overtime</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Gross Pay</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Deductions</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Net Pay</th>
+                  <th className="px-6 py-4 pl-10 text-center text-sm font-semibold text-slate-200">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -326,29 +334,29 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                     <td className="px-6 py-4 text-slate-400">
                       {new Date(payroll.date).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      ${(payroll.dailyRate ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.dailyRate)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      {(payroll.hoursWorked ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {(payroll.daysWorked ?? 0).toFixed(2)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      ${(payroll.basicPay ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.basicPay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      ${(payroll.overtimePay ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.overtimePay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      ${(payroll.grossPay ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.grossPay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300">
-                      ${(payroll.deductions ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.deductions)}
                     </td>
-                    <td className="px-6 py-4 text-violet-400 font-semibold">
-                      ${(payroll.netPay ?? 0).toFixed(2)}
+                    <td className="px-6 py-4 text-violet-400 font-semibold text-right">
+                      {formatCurrency(payroll.netPay)}
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
+                    <td className="px-6 py-4 pl-10">
+                      <div className="flex gap-2 justify-center">
                         <button
                           onClick={() => setEditingPayroll(payroll)}
                           className="bg-violet-600 hover:bg-violet-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm"

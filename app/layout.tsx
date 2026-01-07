@@ -18,12 +18,13 @@ export default function RootLayout({
       
         
           <body className="bg-slate-900 text-slate-100 min-h-screen ml-1">
+         
             <Navbar />
             <div className="pt-16 pb-8">
               {children}
             </div>
-          </body>
-
+          
+            </body>
             
    
     </html>
