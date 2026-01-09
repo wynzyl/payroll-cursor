@@ -22,24 +22,25 @@ model Employee {
 }
 
 model Payroll {
-  id          String   @id @default(uuid())
-  employeeId  String
-  employee    Employee @relation(fields: [employeeId], references: [id])
-  dailyRate   Float
-  daysWorked  Float
-  basicPay    Float // dailyRate * daysWorked
-  overtimePay Float
-  grossPay    Float // basicPay + overtimePay
-  cashAdvance Float
-  sss         Float
-  philhealth  Float
-  loan1       Float
-  loan2       Float
-  deductions  Float // sss + philhealth + loan1 + loan2 + cashAdvance
-  netPay      Float // grossPay - deductions
-  date        DateTime @default(now()) @db.Timestamp(6)
-  createdAt   DateTime @default(now()) @db.Timestamp(6)
-  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+  id            String   @id @default(uuid())
+  employeeId    String
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  dailyRate     Float
+  daysWorked    Float
+  basicPay      Float // dailyRate * daysWorked
+  commissionPay Float
+  overtimePay   Float
+  grossPay      Float // basicPay + commissionPay + overtimePay
+  cashAdvance   Float
+  sss           Float
+  philhealth    Float
+  loan1         Float
+  loan2         Float
+  deductions    Float // sss + philhealth + loan1 + loan2 + cashAdvance
+  netPay        Float // grossPay - deductions
+  date          DateTime @default(now()) @db.Timestamp(6)
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+  updatedAt     DateTime @updatedAt @db.Timestamp(6)
 
   @@index([employeeId, id])
 }

@@ -27,7 +27,7 @@ export default async function EmployeesPage() {
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
         <div className="flex flex-col gap-6">
           <div className="text-center mb-6 pt-4 relative z-10">
-            <h1 className="text-4xl font-bold mb-2 block" style={{ color: '#a78bfa', visibility: 'visible', opacity: 1 }}>
+            <h1 className="text-4xl font-bold  mb-2 block" style={{ color: '#a78bfa', visibility: 'visible', opacity: 1 }}>
               Employees
             </h1>
             <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full mx-auto"></div>

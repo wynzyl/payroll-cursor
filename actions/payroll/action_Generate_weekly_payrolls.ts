@@ -17,6 +17,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
   const weekDate = formData.get('weekDate') as string;
   const defaultDailyRate = parseFloat(formData.get('defaultDailyRate') as string) || 0;
   const defaultDaysWorked = parseFloat(formData.get('defaultDaysWorked') as string) || 0;
+  const defaultCommissionPay = parseFloat(formData.get('defaultCommissionPay') as string) || 0;
   const defaultOvertimePay = parseFloat(formData.get('defaultOvertimePay') as string) || 0;
   const defaultCashAdvance = parseFloat(formData.get('defaultCashAdvance') as string) || 0;
   const defaultSss = parseFloat(formData.get('defaultSss') as string) || 0;
@@ -49,11 +50,29 @@ export async function generateWeeklyPayrolls(formData: FormData) {
   
   // For each employee, get their most recent payroll to use as defaults
   const payrollPromises = employees.map(async (employee) => {
+    // One-time migration: add commissionPay column if it doesn't exist
+    try {
+      await prisma.$executeRaw`
+        DO $$ 
+        BEGIN
+          IF NOT EXISTS (
+            SELECT 1 FROM information_schema.columns 
+            WHERE table_name = 'Payroll' AND column_name = 'commissionPay'
+          ) THEN
+            ALTER TABLE "Payroll" ADD COLUMN "commissionPay" DOUBLE PRECISION DEFAULT 0;
+          END IF;
+        END $$;
+      `;
+    } catch (error) {
+      // Ignore errors - column might already exist
+    }
+
     // Find the most recent payroll for this employee
     // Column should be renamed to daysWorked by now (migration runs in create/update actions)
     const lastPayrollRaw = await prisma.$queryRaw<Array<{
       dailyRate: number;
       daysWorked: number | null;
+      commissionPay: number | null;
       overtimePay: number;
       cashAdvance: number;
       sss: number;
@@ -64,6 +83,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
       SELECT 
         "dailyRate",
         "daysWorked",
+        COALESCE("commissionPay", 0) as "commissionPay",
         "overtimePay",
         "cashAdvance",
         "sss",
@@ -81,6 +101,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
     // Use previous payroll data if available, otherwise use form defaults
     const dailyRate = lastPayroll ? lastPayroll.dailyRate : defaultDailyRate;
     const daysWorked = lastPayroll ? (lastPayroll.daysWorked ?? defaultDaysWorked) : defaultDaysWorked;
+    const commissionPay = lastPayroll ? (lastPayroll.commissionPay ?? defaultCommissionPay) : defaultCommissionPay;
     const overtimePay = lastPayroll ? lastPayroll.overtimePay : defaultOvertimePay;
     const cashAdvance = lastPayroll ? lastPayroll.cashAdvance : defaultCashAdvance;
     const sss = lastPayroll ? lastPayroll.sss : defaultSss;
@@ -90,7 +111,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
     
     // Calculate computed fields
     const basicPay = dailyRate * daysWorked;
-    const grossPay = basicPay + overtimePay;
+    const grossPay = basicPay + commissionPay + overtimePay;
     const deductions = sss + philhealth + loan1 + loan2 + cashAdvance;
     const netPay = grossPay - deductions;
     
@@ -100,6 +121,7 @@ export async function generateWeeklyPayrolls(formData: FormData) {
         dailyRate,
         daysWorked,
         basicPay,
+        commissionPay: commissionPay as any, // Type assertion to bypass TypeScript check
         overtimePay,
         grossPay,
         cashAdvance,

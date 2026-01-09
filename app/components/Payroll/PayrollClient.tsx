@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { createPayroll } from '@/actions/payroll/action_Create_payroll';
 import { updatePayroll } from '@/actions/payroll/action_Update_payroll';
 import { deletePayroll } from '@/actions/payroll/action_Delete_payroll';
@@ -21,6 +22,7 @@ interface Payroll {
   dailyRate: number;
   daysWorked: number;
   basicPay: number;
+  commissionPay: number;
   overtimePay: number;
   grossPay: number;
   cashAdvance: number;
@@ -49,11 +51,19 @@ function getWeekStartDate(date: Date): Date {
   return monday;
 }
 
-// Get current week start date (Monday)
+// Helper function to format date as YYYY-MM-DD in local time (not UTC)
+function formatDateLocal(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// Get current week start date (Monday) as YYYY-MM-DD string
 function getCurrentWeekStart(): string {
   const today = new Date();
   const weekStart = getWeekStartDate(today);
-  return weekStart.toISOString().split('T')[0];
+  return formatDateLocal(weekStart);
 }
 
 // Helper function to format currency with commas
@@ -65,18 +75,27 @@ function formatCurrency(value: number | null | undefined): string {
 }
 
 export default function PayrollClient({ initialPayrolls, employees }: PayrollClientProps) {
-  const [payrolls] = useState(initialPayrolls);
+  const router = useRouter();
+  const [payrolls, setPayrolls] = useState(initialPayrolls);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showWeeklyForm, setShowWeeklyForm] = useState(false);
   const [editingPayroll, setEditingPayroll] = useState<Payroll | null>(null);
+  
+  // Update payrolls when initialPayrolls prop changes (after refresh)
+  useEffect(() => {
+    setPayrolls(initialPayrolls);
+  }, [initialPayrolls]);
+  
+  // Store the selected week before refresh to preserve it after update
+  const [preservedWeek, setPreservedWeek] = useState<string | null>(null);
 
   // Get unique weeks from payrolls for the week picker
   const availableWeeks = useMemo(() => {
     const weekSet = new Set<string>();
     payrolls.forEach(payroll => {
       const weekStart = getWeekStartDate(new Date(payroll.date));
-      weekSet.add(weekStart.toISOString().split('T')[0]);
+      weekSet.add(formatDateLocal(weekStart));
     });
     return Array.from(weekSet).sort().reverse(); // Most recent first
   }, [payrolls]);
@@ -94,12 +113,20 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   const [selectedWeekDate, setSelectedWeekDate] = useState<string>(getDefaultWeekDate());
 
   // Update selected week when available weeks change (e.g., after generating new payrolls)
-  // Prioritize current week if it has payrolls
+  // Prioritize current week if it has payrolls, or preserve the selected week after update
   useEffect(() => {
     if (availableWeeks.length === 0) return;
     
     const currentWeek = getCurrentWeekStart();
-    const currentSelection = getWeekStartDate(new Date(selectedWeekDate)).toISOString().split('T')[0];
+    
+    // If we preserved a week (after update), try to keep it if it still exists
+    if (preservedWeek && availableWeeks.includes(preservedWeek)) {
+      if (selectedWeekDate !== preservedWeek) {
+        setSelectedWeekDate(preservedWeek);
+      }
+      setPreservedWeek(null); // Clear preserved week after using it
+      return;
+    }
     
     // If current week has payrolls, always prefer it
     if (availableWeeks.includes(currentWeek)) {
@@ -108,45 +135,92 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       }
     } 
     // If current selection is invalid, select most recent week
-    else if (!availableWeeks.includes(currentSelection)) {
+    else if (!availableWeeks.includes(selectedWeekDate)) {
       setSelectedWeekDate(availableWeeks[0]);
     }
-  }, [availableWeeks]); // Only depend on availableWeeks to avoid loops
+  }, [availableWeeks, selectedWeekDate, preservedWeek]); // Include preservedWeek in dependencies
 
-  // Filter payrolls by selected week and employee
+  // Filter payrolls by selected week and employee, then sort by last name
   const filteredPayrolls = useMemo(() => {
-    const selectedWeekStart = getWeekStartDate(new Date(selectedWeekDate));
+    // Parse selectedWeekDate as local date (YYYY-MM-DD format)
+    const [year, month, day] = selectedWeekDate.split('-').map(Number);
+    const selectedWeekStart = new Date(year, month - 1, day);
+    selectedWeekStart.setHours(0, 0, 0, 0);
+    const selectedWeekStartNormalized = getWeekStartDate(selectedWeekStart);
+    const selectedWeekKey = formatDateLocal(selectedWeekStartNormalized);
     
     let filtered = payrolls.filter(payroll => {
       const payrollWeekStart = getWeekStartDate(new Date(payroll.date));
-      return payrollWeekStart.getTime() === selectedWeekStart.getTime();
+      const payrollWeekKey = formatDateLocal(payrollWeekStart);
+      return payrollWeekKey === selectedWeekKey;
     });
 
     if (selectedEmployeeId !== 'all') {
       filtered = filtered.filter(p => p.employeeId === selectedEmployeeId);
     }
 
+    // Sort by last name, then first name
+    filtered.sort((a, b) => {
+      const lastNameCompare = (a.employee.lastName || '').localeCompare(b.employee.lastName || '');
+      if (lastNameCompare !== 0) {
+        return lastNameCompare;
+      }
+      // If last names are the same, sort by first name
+      return (a.employee.firstName || '').localeCompare(b.employee.firstName || '');
+    });
+
     return filtered;
   }, [payrolls, selectedWeekDate, selectedEmployeeId]);
 
+  // Calculate grand totals for Gross Pay, Deductions, and Net Pay
+  const grandTotals = useMemo(() => {
+    const totals = filteredPayrolls.reduce(
+      (acc, payroll) => {
+        acc.grossPay += payroll.grossPay;
+        acc.deductions += payroll.deductions;
+        acc.netPay += payroll.netPay;
+        return acc;
+      },
+      { grossPay: 0, deductions: 0, netPay: 0 }
+    );
+    return totals;
+  }, [filteredPayrolls]);
+
   const handleCreate = async (formData: FormData) => {
-    await createPayroll(formData);
-    setShowCreateForm(false);
-    window.location.reload();
+    try {
+      await createPayroll(formData);
+      setShowCreateForm(false);
+      router.refresh(); // Refresh server component data
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to create payroll. Please try again.');
+    }
   };
 
   const handleUpdate = async (formData: FormData) => {
     if (editingPayroll) {
-      await updatePayroll(editingPayroll.id, formData);
-      setEditingPayroll(null);
-      window.location.reload();
+      try {
+        // Preserve current selected week before update
+        setPreservedWeek(selectedWeekDate);
+        
+        await updatePayroll(editingPayroll.id, formData);
+        setEditingPayroll(null);
+        
+        // Refresh server component to get updated data
+        router.refresh();
+      } catch (error) {
+        alert(error instanceof Error ? error.message : 'Failed to update payroll. Please try again.');
+      }
     }
   };
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this payroll record?')) {
-      await deletePayroll(id);
-      window.location.reload();
+      try {
+        await deletePayroll(id);
+        router.refresh(); // Refresh server component data
+      } catch (error) {
+        alert(error instanceof Error ? error.message : 'Failed to delete payroll. Please try again.');
+      }
     }
   };
 
@@ -154,7 +228,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
     try {
       await generateWeeklyPayrolls(formData);
       setShowWeeklyForm(false);
-      window.location.reload();
+      router.refresh(); // Refresh server component data
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to generate weekly payrolls. Please try again.');
     }
@@ -177,7 +251,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                   className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
                 >
                   {availableWeeks.map((weekDate) => {
-                    const weekStart = getWeekStartDate(new Date(weekDate));
+                    // Parse date string as local date (YYYY-MM-DD format)
+                    const [year, month, day] = weekDate.split('-').map(Number);
+                    const weekStart = new Date(year, month - 1, day);
                     const weekEnd = new Date(weekStart);
                     weekEnd.setDate(weekEnd.getDate() + 6);
                     const isCurrentWeek = weekDate === getCurrentWeekStart();
@@ -250,7 +326,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
           <p className="text-sm text-slate-300">
             Showing payrolls for week: <strong className="text-violet-400">
               {(() => {
-                const weekStart = getWeekStartDate(new Date(selectedWeekDate));
+                // Parse date string as local date (YYYY-MM-DD format)
+                const [year, month, day] = selectedWeekDate.split('-').map(Number);
+                const weekStart = new Date(year, month - 1, day);
                 const weekEnd = new Date(weekStart);
                 weekEnd.setDate(weekEnd.getDate() + 6);
                 return `${weekStart.toLocaleDateString()} - ${weekEnd.toLocaleDateString()}`;
@@ -318,6 +396,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Daily Rate</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Days</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Basic Pay</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Commission</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Overtime</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Gross Pay</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Deductions</th>
@@ -342,6 +421,9 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                     </td>
                     <td className="px-6 py-4 text-slate-300 text-right">
                       {formatCurrency(payroll.basicPay)}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300 text-right">
+                      {formatCurrency(payroll.commissionPay)}
                     </td>
                     <td className="px-6 py-4 text-slate-300 text-right">
                       {formatCurrency(payroll.overtimePay)}
@@ -374,6 +456,23 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                   </tr>
                 ))}
               </tbody>
+              <tfoot>
+                <tr className="bg-slate-900/70 border-t-2 border-slate-600">
+                  <td colSpan={7} className="px-6 py-4 text-right font-bold text-slate-200">
+                    Grand Total:
+                  </td>
+                  <td className="px-6 py-4 text-right font-bold text-slate-200">
+                    {formatCurrency(grandTotals.grossPay)}
+                  </td>
+                  <td className="px-6 py-4 text-right font-bold text-slate-200">
+                    {formatCurrency(grandTotals.deductions)}
+                  </td>
+                  <td className="px-6 py-4 text-right font-bold text-violet-400">
+                    {formatCurrency(grandTotals.netPay)}
+                  </td>
+                  <td className="px-6 py-4"></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         )}

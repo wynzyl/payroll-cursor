@@ -23,7 +23,7 @@ const buttonClasses = "text-sm font-semibold tracking-wide text-slate-100 bg-whi
 
 export default function Navbar() {
   return (
-    <header className="fixed top-0 left-1 right-0 z-50 bg-[#0f172a]/70 backdrop-blur-md border-b border-slate-800/50">
+    <header className="absolute top-0 left-1 right-0 z-50 bg-[#0f172a]/70 backdrop-blur-md border-b border-slate-800/50">
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 xl:px-20">
         <div className="flex items-center justify-between h-16">
           {/* Logo and Navigation Links */}

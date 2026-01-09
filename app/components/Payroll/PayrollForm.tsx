@@ -14,6 +14,7 @@ interface Payroll {
   dailyRate: number;
   daysWorked: number;
   basicPay: number;
+  commissionPay: number;
   overtimePay: number;
   grossPay: number;
   cashAdvance: number;
@@ -37,6 +38,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   const [dailyRate, setDailyRate] = useState(payroll?.dailyRate?.toString() || '');
   const [daysWorked, setDaysWorked] = useState(payroll?.daysWorked?.toString() || '');
   const [basicPay, setBasicPay] = useState(payroll?.basicPay?.toString() || '');
+  const [commissionPay, setCommissionPay] = useState(payroll?.commissionPay?.toString() || '');
   const [overtimePay, setOvertimePay] = useState(payroll?.overtimePay?.toString() || '');
   const [grossPay, setGrossPay] = useState(payroll?.grossPay?.toString() || '');
   const [cashAdvance, setCashAdvance] = useState(payroll?.cashAdvance?.toString() || '');
@@ -57,6 +59,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       setDailyRate(payroll.dailyRate?.toString() || '');
       setDaysWorked(payroll.daysWorked?.toString() || '');
       setBasicPay(payroll.basicPay?.toString() || '');
+      setCommissionPay(payroll.commissionPay?.toString() || '');
       setOvertimePay(payroll.overtimePay?.toString() || '');
       setGrossPay(payroll.grossPay?.toString() || '');
       setCashAdvance(payroll.cashAdvance?.toString() || '');
@@ -75,6 +78,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       setDailyRate('');
       setDaysWorked('');
       setBasicPay('');
+      setCommissionPay('');
       setOvertimePay('');
       setGrossPay('');
       setCashAdvance('');
@@ -101,15 +105,15 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     }
   }, [dailyRate, daysWorked, manualBasicPay]);
 
-  // Calculate grossPay when basicPay or overtimePay change (unless manually overridden)
+  // Calculate grossPay when basicPay, commissionPay, or overtimePay change (unless manually overridden)
   useEffect(() => {
-    if (!manualGrossPay && basicPay && overtimePay !== '') {
-      const calculated = parseFloat(basicPay) + parseFloat(overtimePay || '0');
+    if (!manualGrossPay && basicPay && (commissionPay !== '' || overtimePay !== '')) {
+      const calculated = parseFloat(basicPay) + parseFloat(commissionPay || '0') + parseFloat(overtimePay || '0');
       if (!isNaN(calculated)) {
         setGrossPay(calculated.toString());
       }
     }
-  }, [basicPay, overtimePay, manualGrossPay]);
+  }, [basicPay, commissionPay, overtimePay, manualGrossPay]);
 
   // Calculate deductions when individual deduction fields change (unless manually overridden)
   useEffect(() => {
@@ -244,6 +248,23 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       </div>
 
       <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-slate-300">Commission Pay</label>
+        <input
+          type="number"
+          name="commissionPay"
+          step="0.01"
+          min="0"
+          required
+          value={commissionPay}
+          onChange={(e) => {
+            setCommissionPay(e.target.value);
+            setManualGrossPay(false);
+          }}
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
         <label className="text-sm font-medium text-slate-300">Overtime Pay</label>
         <input
           type="number"
@@ -280,7 +301,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         />
         {!manualGrossPay && (
           <p className="text-xs text-slate-400">
-            Auto-calculated: Basic Pay + Overtime Pay
+            Auto-calculated: Basic Pay + Commission Pay + Overtime Pay
           </p>
         )}
       </div>
