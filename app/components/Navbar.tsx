@@ -1,25 +1,70 @@
 import Link from "next/link";
 import Image from "next/image";
 
+interface NavbarProps {
+  className?: string;
+}
+
+const navigationLinks = [
+  { href: "/", label: "Home" },
+  { href: "/components/Employees", label: "Employees" },
+  { href: "/components/Payroll", label: "Payroll" },
+  { href: "/components/Reports", label: "Reports" },
+  { href: "/components/Settings", label: "Settings" },
+];
+
+const authLinks = [
+  { href: "/components/Login", label: "Login" },
+  { href: "/components/Register", label: "Register", isButton: true },
+];
+
+const linkBaseClasses = "text-sm font-medium tracking-wide text-slate-400 hover:text-slate-100 transition-all duration-200 ease-in-out";
+const buttonClasses = "text-sm font-semibold tracking-wide text-slate-100 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 px-5 py-2 rounded-lg transition-all duration-200 ease-in-out shadow-sm";
+
 export default function Navbar() {
   return (
-    <nav >
-     
-
-      <div className="mx-auto mt-5 absolute left-0 flex flex-row space-x-10 items-center">
-      <Image className="mx-5 p-2" src="/Logo.svg" alt="logo" width={45} height={45} />  
-      <Link href="/" className=" text-blue-500 hover:text-blue-600 ">Home</Link>
-      <Link href="/Employee" className=" text-blue-500 hover:text-blue-600">Employees</Link>
-      <Link href="/components/Payroll" className=" text-blue-500 hover:text-blue-600">Payroll</Link>
-      <Link href="/components/Reports" className=" text-blue-500 hover:text-blue-600">Reports</Link>
-      <Link href="/components/Settings" className=" text-blue-500 hover:text-blue-600">Settings</Link>
+    <header className="fixed top-0 left-1 right-0 z-50 bg-[#0f172a]/70 backdrop-blur-md border-b border-slate-800/50">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 xl:px-20">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo and Navigation Links */}
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center group mr-16 p-4">
+              <Image 
+                className=" h-8 w-8 transition-transform duration-300 group-hover:scale-105" 
+                src="/YambanLogo.jpg" 
+                alt="logo" 
+                width={32} 
+                height={32} 
+              />
+            </Link>
+            
+            <nav className="hidden md:flex items-center gap-16">
+              {navigationLinks.map((link) => (
+                <Link 
+                  key={link.href}
+                  href={link.href} 
+                  className={linkBaseClasses}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          
+          {/* Auth Links */}
+          <div className="flex items-center gap-16">
+            {authLinks.map((link) => (
+              <Link 
+                key={link.href}
+                href={link.href} 
+                className={link.isButton ? buttonClasses : linkBaseClasses}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
-      
-      <div className="mx-auto absolute right-0 flex space-x-2 p-5 align-right">
-        <Link href="/components/Login" className=" text-blue-500 hover:text-blue-600">Login</Link>
-        <Link href="/components/Register" className=" text-blue-500 hover:text-blue-600">Register</Link>
-      </div>
-
-    </nav>
+    </header>
   );
 }

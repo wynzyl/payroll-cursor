@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client-js"
-   output   = "../app/generated/prisma"
+  output   = "../app/generated/prisma"
 }
 
 datasource db {
@@ -9,12 +9,37 @@ datasource db {
 }
 
 model Employee {
-  id        String    @default(uuid()) @id
+  id        String    @id @default(uuid())
   firstName String
   lastName  String
-  email     String?  @unique
+  email     String?   @unique
   position  String
-  dailyRate Float
-  createdAt DateTime @default(now()) @db.Timestamp
-  updatedAt DateTime @updatedAt @db.Timestamp
+  createdAt DateTime  @default(now()) @db.Timestamp(6)
+  updatedAt DateTime  @updatedAt @db.Timestamp(6)
+  payrolls  Payroll[]
+
+  @@index([firstName, lastName, id])
+}
+
+model Payroll {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  dailyRate   Float
+  daysWorked  Float
+  basicPay    Float // dailyRate * daysWorked
+  overtimePay Float
+  grossPay    Float // basicPay + overtimePay
+  cashAdvance Float
+  sss         Float
+  philhealth  Float
+  loan1       Float
+  loan2       Float
+  deductions  Float // sss + philhealth + loan1 + loan2 + cashAdvance
+  netPay      Float // grossPay - deductions
+  date        DateTime @default(now()) @db.Timestamp(6)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([employeeId, id])
 }
