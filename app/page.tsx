@@ -1,4 +1,8 @@
 import Link from 'next/link';
+<<<<<<< Updated upstream
+=======
+import { prisma } from '../lib/prisma';
+>>>>>>> Stashed changes
 
 export default async function Main() {
   return (

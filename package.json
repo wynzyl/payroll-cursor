@@ -12,9 +12,9 @@
     "seed": "node lib/seed.js"
   },
   "dependencies": {
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.18.0",
     "next": "15.5.5",
-    "prisma": "^6.17.1",
+    "prisma": "^6.18.0",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
