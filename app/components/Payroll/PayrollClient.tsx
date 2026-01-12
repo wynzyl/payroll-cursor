@@ -381,73 +381,73 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       )}
 
       {/* Payroll Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto -mx-6 sm:mx-0">
         {filteredPayrolls.length === 0 ? (
           <div className="text-center py-10 text-slate-400 bg-slate-800/50 border border-slate-700 rounded-xl p-6">
             No payroll records found for the selected week.
           </div>
         ) : (
-          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden">
-            <table className="w-full border-collapse">
+          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden min-w-full">
+            <table className="w-full border-collapse min-w-[900px]">
               <thead>
                 <tr className="bg-slate-900/50 border-b border-slate-700">
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Employee</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200">Date</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Daily Rate</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Days</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Basic Pay</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Commission</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Overtime</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Gross Pay</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Deductions</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200">Net Pay</th>
-                  <th className="px-6 py-4 pl-10 text-center text-sm font-semibold text-slate-200">Actions</th>
+                  <th className="px-2 py-4 text-left text-sm font-semibold text-slate-200 whitespace-nowrap">Employee</th>
+                  <th className="px-2 py-4 text-left text-sm font-semibold text-slate-200 whitespace-nowrap">Date</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Daily Rate</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Days</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Basic Pay</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Commission</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Overtime</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Gross Pay</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Deductions</th>
+                  <th className="px-2 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Net Pay</th>
+                  <th className="px-2 py-4 text-center text-sm font-semibold text-slate-200 whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPayrolls.map((payroll) => (
                   <tr key={payroll.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200">
-                    <td className="px-6 py-4 text-slate-300 font-medium">
+                    <td className="px-2 py-4 text-slate-300 font-medium whitespace-nowrap">
                       {payroll.employee.firstName} {payroll.employee.lastName}
                     </td>
-                    <td className="px-6 py-4 text-slate-400">
+                    <td className="px-2 py-4 text-slate-400 whitespace-nowrap">
                       {new Date(payroll.date).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.dailyRate)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {(payroll.daysWorked ?? 0).toFixed(2)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.basicPay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.commissionPay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.overtimePay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.grossPay)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right">
+                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.deductions)}
                     </td>
-                    <td className="px-6 py-4 text-violet-400 font-semibold text-right">
+                    <td className="px-2 py-4 text-violet-400 font-semibold text-right whitespace-nowrap">
                       {formatCurrency(payroll.netPay)}
                     </td>
-                    <td className="px-6 py-4 pl-10">
+                    <td className="px-2 py-4 whitespace-nowrap">
                       <div className="flex gap-2 justify-center">
                         <button
                           onClick={() => setEditingPayroll(payroll)}
-                          className="bg-violet-600 hover:bg-violet-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm"
+                          className="bg-violet-600 hover:bg-violet-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm whitespace-nowrap"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(payroll.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm"
+                          className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm whitespace-nowrap"
                         >
                           Delete
                         </button>
@@ -458,19 +458,19 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
               </tbody>
               <tfoot>
                 <tr className="bg-slate-900/70 border-t-2 border-slate-600">
-                  <td colSpan={7} className="px-6 py-4 text-right font-bold text-slate-200">
+                  <td colSpan={7} className="px-2 py-4 text-right font-bold text-slate-200 whitespace-nowrap">
                     Grand Total:
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-slate-200">
+                  <td className="px-2 py-4 text-right font-bold text-slate-200 whitespace-nowrap">
                     {formatCurrency(grandTotals.grossPay)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-slate-200">
+                  <td className="px-2 py-4 text-right font-bold text-slate-200 whitespace-nowrap">
                     {formatCurrency(grandTotals.deductions)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400">
+                  <td className="px-2 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
                     {formatCurrency(grandTotals.netPay)}
                   </td>
-                  <td className="px-6 py-4"></td>
+                  <td className="px-2 py-4"></td>
                 </tr>
               </tfoot>
             </table>
