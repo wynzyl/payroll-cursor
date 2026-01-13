@@ -134,7 +134,7 @@ export default async function Payroll() {
     });
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
           <div className="flex flex-col gap-6">
             <div className="text-center mb-4 pt-4 relative z-10">

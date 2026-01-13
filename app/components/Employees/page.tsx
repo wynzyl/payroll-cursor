@@ -1,7 +1,15 @@
 import prisma from '@/prisma/client';
 import Link from 'next/link';
 
-
+// Helper function to convert string to Camel Case (Title Case)
+function toCamelCase(str: string | null | undefined): string {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
 
 export default async function EmployeesPage() {
   
@@ -15,15 +23,20 @@ export default async function EmployeesPage() {
       createdAt: true,
       updatedAt: true,
     },
-    orderBy: {
-      position: 'asc',
-    },
+    orderBy: [
+      {
+        lastName: 'asc',
+      },
+      {
+        firstName: 'asc',
+      },
+    ],
     });
   
   // console.log( "employees", employees );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
         <div className="flex flex-col gap-6">
           <div className="text-center mb-6 pt-4 relative z-10">
@@ -56,7 +69,7 @@ export default async function EmployeesPage() {
                           {employee.email || 'N/A'}
                         </td>
                         <td className="px-6 py-4 text-slate-300">
-                          {employee.position}
+                          {toCamelCase(employee.position)}
                         </td>
                         <td className="px-6 py-4 text-slate-400">
                           {employee.createdAt.toLocaleDateString()}

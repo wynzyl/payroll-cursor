@@ -66,12 +66,25 @@ function getCurrentWeekStart(): string {
   return formatDateLocal(weekStart);
 }
 
-// Helper function to format currency with commas
+// Helper function to format currency with commas (accounting format: "-" for zero)
 function formatCurrency(value: number | null | undefined): string {
-  return (value ?? 0).toLocaleString('en-US', {
+  const numValue = value ?? 0;
+  if (Math.abs(numValue) < 0.01) {
+    return '-';
+  }
+  return numValue.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+}
+
+// Helper function to format numbers with decimals (accounting format: "-" for zero)
+function formatNumber(value: number | null | undefined, decimals: number = 2): string {
+  const numValue = value ?? 0;
+  if (Math.abs(numValue) < 0.01) {
+    return '-';
+  }
+  return numValue.toFixed(decimals);
 }
 
 export default function PayrollClient({ initialPayrolls, employees }: PayrollClientProps) {
@@ -368,7 +381,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       {editingPayroll && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
           <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
-            <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Update Payroll</h3>
+            <h3 className="text-xl text-center font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Update Payroll</h3>
             <PayrollForm
               key={editingPayroll.id}
               employees={employees}
@@ -417,7 +430,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                       {formatCurrency(payroll.dailyRate)}
                     </td>
                     <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
-                      {(payroll.daysWorked ?? 0).toFixed(2)}
+                      {formatNumber(payroll.daysWorked, 2)}
                     </td>
                     <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.basicPay)}
