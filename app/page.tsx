@@ -1,7 +1,6 @@
 
 import Link from 'next/link';
 
-import { prisma } from '../lib/prisma';
 import { prisma } from '@/prisma/client';
 
 
