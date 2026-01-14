@@ -1,72 +1,34 @@
-import prisma from '@/prisma/client';
+import { payrollService } from '@/server/services/payroll.service';
+import { employeeService } from '@/server/services/employee.service';
 import ReportsClient from './ReportsClient';
 
 export default async function Reports() {
   try {
-    // Fetch payrolls with employee relations
-    const payrollsRaw = await prisma.$queryRaw<Array<{
-      id: string;
-      employeeId: string;
-      sss: number;
-      philhealth: number;
-      loan1: number;
-      loan2: number;
-      cashAdvance: number;
-      date: Date;
-    }>>`
-      SELECT 
-        p.id,
-        p."employeeId",
-        p."sss",
-        p."philhealth",
-        p."loan1",
-        p."loan2",
-        p."cashAdvance",
-        p."date"
-      FROM "Payroll" p
-      ORDER BY p."date" DESC
-    `;
+    const [payrolls, employees] = await Promise.all([
+      payrollService.getAllPayrolls(),
+      employeeService.getAllEmployees(),
+    ]);
 
-    // Fetch employees
-    const employees = await prisma.employee.findMany({
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-      },
-      orderBy: {
-        lastName: 'asc',
-      },
-    });
+    // Filter payrolls to only include needed fields for reports
+    const serializedPayrolls = payrolls.map(payroll => ({
+      id: payroll.id,
+      employeeId: payroll.employeeId,
+      sss: payroll.sss,
+      philhealth: payroll.philhealth,
+      loan1: payroll.loan1,
+      loan2: payroll.loan2,
+      cashAdvance: payroll.cashAdvance,
+      date: typeof payroll.date === 'string' ? payroll.date : payroll.date.toISOString(),
+      employee: payroll.employee!,
+    }));
 
-    // Create employee map for quick lookup
-    const employeeMap = new Map(employees.map(emp => [emp.id, emp]));
-    
-    // Serialize dates to strings for client component
-    const serializedPayrolls = payrollsRaw.map(payroll => {
-      const employee = employeeMap.get(payroll.employeeId);
-      if (!employee) {
-        throw new Error(`Employee not found for payroll ${payroll.id}`);
-      }
-      
-      return {
-        id: payroll.id,
-        employeeId: payroll.employeeId,
-        sss: payroll.sss,
-        philhealth: payroll.philhealth,
-        loan1: payroll.loan1,
-        loan2: payroll.loan2,
-        cashAdvance: payroll.cashAdvance,
-        date: payroll.date.toISOString(),
-        employee: {
-          id: employee.id,
-          firstName: employee.firstName,
-          lastName: employee.lastName,
-          email: employee.email,
-        },
-      };
-    });
+    // Filter employees to only include needed fields
+    const employeesForClient = employees.map(emp => ({
+      id: emp.id,
+      firstName: emp.firstName,
+      lastName: emp.lastName,
+      email: emp.email,
+    }));
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
@@ -78,7 +40,7 @@ export default async function Reports() {
               </h1>
               <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full mx-auto"></div>
             </div>
-            <ReportsClient initialPayrolls={serializedPayrolls} employees={employees} />
+            <ReportsClient initialPayrolls={serializedPayrolls} employees={employeesForClient} />
           </div>
         </div>
       </div>

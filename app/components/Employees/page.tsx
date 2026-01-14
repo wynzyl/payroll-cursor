@@ -1,4 +1,4 @@
-import prisma from '@/prisma/client';
+import { employeeService } from '@/server/services/employee.service';
 import Link from 'next/link';
 
 // Helper function to convert string to Camel Case (Title Case)
@@ -12,26 +12,7 @@ function toCamelCase(str: string | null | undefined): string {
 }
 
 export default async function EmployeesPage() {
-  
-  const employees = await prisma.employee.findMany({
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      email: true,
-      position: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-    orderBy: [
-      {
-        lastName: 'asc',
-      },
-      {
-        firstName: 'asc',
-      },
-    ],
-    });
+  const employees = await employeeService.getAllEmployees();
   
   // console.log( "employees", employees );
 
@@ -72,10 +53,10 @@ export default async function EmployeesPage() {
                           {toCamelCase(employee.position)}
                         </td>
                         <td className="px-6 py-4 text-slate-400">
-                          {employee.createdAt.toLocaleDateString()}
+                          {employee.createdAt ? new Date(employee.createdAt).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="px-6 py-4 text-slate-400">
-                          {employee.updatedAt.toLocaleDateString()}
+                          {employee.updatedAt ? new Date(employee.updatedAt).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="px-6 py-4"> 
                           <Link href={`/components/Employees/${employee.id}`} className="text-violet-400 hover:text-violet-300 underline transition-colors duration-200">

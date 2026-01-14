@@ -2,10 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createPayroll } from '@/actions/payroll/action_Create_payroll';
-import { updatePayroll } from '@/actions/payroll/action_Update_payroll';
-import { deletePayroll } from '@/actions/payroll/action_Delete_payroll';
-import { generateWeeklyPayrolls } from '@/actions/payroll/action_Generate_weekly_payrolls';
+import { payrollApi } from '@/lib/api-client';
 import PayrollForm from './PayrollForm';
 import WeeklyGenerationForm from './WeeklyGenerationForm';
 
@@ -201,7 +198,25 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
   const handleCreate = async (formData: FormData) => {
     try {
-      await createPayroll(formData);
+      const data = {
+        employeeId: formData.get('employeeId') as string,
+        dailyRate: parseFloat(formData.get('dailyRate') as string),
+        daysWorked: parseFloat(formData.get('daysWorked') as string),
+        basicPay: formData.get('basicPay') ? parseFloat(formData.get('basicPay') as string) : undefined,
+        commissionPay: formData.get('commissionPay') ? parseFloat(formData.get('commissionPay') as string) : undefined,
+        overtimePay: formData.get('overtimePay') ? parseFloat(formData.get('overtimePay') as string) : undefined,
+        grossPay: formData.get('grossPay') ? parseFloat(formData.get('grossPay') as string) : undefined,
+        cashAdvance: formData.get('cashAdvance') ? parseFloat(formData.get('cashAdvance') as string) : undefined,
+        sss: formData.get('sss') ? parseFloat(formData.get('sss') as string) : undefined,
+        philhealth: formData.get('philhealth') ? parseFloat(formData.get('philhealth') as string) : undefined,
+        loan1: formData.get('loan1') ? parseFloat(formData.get('loan1') as string) : undefined,
+        loan2: formData.get('loan2') ? parseFloat(formData.get('loan2') as string) : undefined,
+        deductions: formData.get('deductions') ? parseFloat(formData.get('deductions') as string) : undefined,
+        netPay: formData.get('netPay') ? parseFloat(formData.get('netPay') as string) : undefined,
+        date: formData.get('date') as string,
+      };
+      
+      await payrollApi.create(data);
       setShowCreateForm(false);
       router.refresh(); // Refresh server component data
     } catch (error) {
@@ -215,7 +230,25 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
         // Preserve current selected week before update
         setPreservedWeek(selectedWeekDate);
         
-        await updatePayroll(editingPayroll.id, formData);
+        const data = {
+          employeeId: formData.get('employeeId') as string,
+          dailyRate: parseFloat(formData.get('dailyRate') as string),
+          daysWorked: parseFloat(formData.get('daysWorked') as string),
+          basicPay: formData.get('basicPay') ? parseFloat(formData.get('basicPay') as string) : undefined,
+          commissionPay: formData.get('commissionPay') ? parseFloat(formData.get('commissionPay') as string) : undefined,
+          overtimePay: formData.get('overtimePay') ? parseFloat(formData.get('overtimePay') as string) : undefined,
+          grossPay: formData.get('grossPay') ? parseFloat(formData.get('grossPay') as string) : undefined,
+          cashAdvance: formData.get('cashAdvance') ? parseFloat(formData.get('cashAdvance') as string) : undefined,
+          sss: formData.get('sss') ? parseFloat(formData.get('sss') as string) : undefined,
+          philhealth: formData.get('philhealth') ? parseFloat(formData.get('philhealth') as string) : undefined,
+          loan1: formData.get('loan1') ? parseFloat(formData.get('loan1') as string) : undefined,
+          loan2: formData.get('loan2') ? parseFloat(formData.get('loan2') as string) : undefined,
+          deductions: formData.get('deductions') ? parseFloat(formData.get('deductions') as string) : undefined,
+          netPay: formData.get('netPay') ? parseFloat(formData.get('netPay') as string) : undefined,
+          date: formData.get('date') as string,
+        };
+        
+        await payrollApi.update(editingPayroll.id, data);
         setEditingPayroll(null);
         
         // Refresh server component to get updated data
@@ -229,7 +262,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this payroll record?')) {
       try {
-        await deletePayroll(id);
+        await payrollApi.delete(id);
         router.refresh(); // Refresh server component data
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to delete payroll. Please try again.');
@@ -239,7 +272,20 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
   const handleGenerateWeekly = async (formData: FormData) => {
     try {
-      await generateWeeklyPayrolls(formData);
+      const data = {
+        weekDate: formData.get('weekDate') as string,
+        defaultDailyRate: parseFloat(formData.get('defaultDailyRate') as string) || 0,
+        defaultDaysWorked: parseFloat(formData.get('defaultDaysWorked') as string) || 0,
+        defaultCommissionPay: parseFloat(formData.get('defaultCommissionPay') as string) || 0,
+        defaultOvertimePay: parseFloat(formData.get('defaultOvertimePay') as string) || 0,
+        defaultCashAdvance: parseFloat(formData.get('defaultCashAdvance') as string) || 0,
+        defaultSss: parseFloat(formData.get('defaultSss') as string) || 0,
+        defaultPhilhealth: parseFloat(formData.get('defaultPhilhealth') as string) || 0,
+        defaultLoan1: parseFloat(formData.get('defaultLoan1') as string) || 0,
+        defaultLoan2: parseFloat(formData.get('defaultLoan2') as string) || 0,
+      };
+      
+      await payrollApi.generateWeekly(data);
       setShowWeeklyForm(false);
       router.refresh(); // Refresh server component data
     } catch (error) {
@@ -369,7 +415,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       {showWeeklyForm && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
           <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl max-w-2xl w-full mx-4 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
-            <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Generate Weekly Payrolls</h3>
+            <h3 className="text-xl text-center font-bold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500 mb-4 sticky top-0 bg-slate-800 pb-2 border-b border-slate-700">Generate Weekly Payrolls</h3>
             <WeeklyGenerationForm
               onSubmit={handleGenerateWeekly}
               onCancel={() => setShowWeeklyForm(false)}

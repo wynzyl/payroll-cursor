@@ -1,26 +1,26 @@
-import { updateEmployee } from '@/actions/employee/action_Update_employee';
-import prisma from '@/prisma/client';
+import { employeeService } from '@/server/services/employee.service';
+import { redirect } from 'next/navigation';
 
 export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
   const  {id}  = await params;
-  const employee = await prisma.employee.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      email: true,
-      position: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  })
+  const employee = await employeeService.getEmployeeById(id);
 
-  console.log("employee", employee)
+  if (!employee) {
+    redirect('/components/Employees');
+  }
   
   async function updateEmployeeWithId(formData: FormData) {
     'use server';
-    return updateEmployee(id, formData);
+    
+    const data = {
+      firstName: formData.get('firstName') as string,
+      lastName: formData.get('lastName') as string,
+      email: formData.get('email') as string | null,
+      position: formData.get('position') as string,
+    };
+    
+    await employeeService.updateEmployee(id, data);
+    redirect(`/components/Employees`);
   }
 
   return (
@@ -40,7 +40,7 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
             <input 
               type="text"
               name="firstName"
-              defaultValue={employee?.firstName}
+              defaultValue={employee.firstName}
               className='bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500'
             />
           </div>
@@ -50,7 +50,7 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
             <input
               type="text" 
               name="lastName"
-              defaultValue={employee?.lastName}
+              defaultValue={employee.lastName}
               className='bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500'
             />
           </div>
@@ -60,7 +60,7 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
             <input
               type="email"
               name="email" 
-              defaultValue={employee?.email || ''}
+              defaultValue={employee.email || ''}
               className='bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500'
             />
           </div>
@@ -70,7 +70,7 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
             <input
               type="text"
               name="position"
-              defaultValue={employee?.position}
+              defaultValue={employee.position}
               className='bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500'
             />
           </div>
