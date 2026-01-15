@@ -1,5 +1,7 @@
 import { employeeService } from '@/server/services/employee.service';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import SubmitButton from './SubmitButton';
 
 export default async function EmployeePage({params}: {params: Promise<{id: string}>}) {
   const  {id}  = await params;
@@ -20,7 +22,13 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
     };
     
     await employeeService.updateEmployee(id, data);
-    redirect(`/components/Employees`);
+    
+    // Revalidate the current page and the employees list page
+    revalidatePath(`/components/Employees/${id}`);
+    revalidatePath('/components/Employees');
+    
+    // Redirect to the employees list page
+    redirect('/components/Employees');
   }
 
   return (
@@ -76,12 +84,7 @@ export default async function EmployeePage({params}: {params: Promise<{id: strin
           </div>
         </div>
                   
-        <button 
-          type="submit"
-          className='bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 mt-4'
-        >
-          Update Employee
-        </button>
+        <SubmitButton />
       </form>
         </div>
       </div>

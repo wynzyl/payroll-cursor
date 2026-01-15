@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Payroll } from '@/lib/types';
 
 interface Employee {
   id: string;
@@ -8,29 +9,10 @@ interface Employee {
   lastName: string;
 }
 
-interface Payroll {
-  id: string;
-  employeeId: string;
-  dailyRate: number;
-  daysWorked: number;
-  basicPay: number;
-  commissionPay: number;
-  overtimePay: number;
-  grossPay: number;
-  cashAdvance: number;
-  sss: number;
-  philhealth: number;
-  loan1: number;
-  loan2: number;
-  deductions: number;
-  netPay: number;
-  date: string; // ISO string
-}
-
 interface PayrollFormProps {
   employees: Employee[];
   payroll?: Payroll;
-  onSubmit: (formData: FormData) => void;
+  onSubmit: (formData: FormData) => Promise<void> | void;
   onCancel: () => void;
 }
 
@@ -52,6 +34,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   const [manualBasicPay, setManualBasicPay] = useState(false);
   const [manualGrossPay, setManualGrossPay] = useState(false);
   const [manualDeductions, setManualDeductions] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Update form fields when payroll prop changes (for editing different records)
   useEffect(() => {
@@ -140,10 +123,17 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     }
   }, [grossPay, deductions, manualNetPay]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    onSubmit(formData);
+    if (isSubmitting) return; // Prevent multiple submissions
+    
+    setIsSubmitting(true);
+    try {
+      const formData = new FormData(e.currentTarget);
+      await onSubmit(formData);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleNetPayChange = (value: string) => {
@@ -446,9 +436,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         </button>
         <button
           type="submit"
-          className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+          disabled={isSubmitting}
+          className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 ${
+            isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
         >
-          {payroll ? 'Update' : 'Create'}
+          {isSubmitting ? (payroll ? 'Updating...' : 'Creating...') : (payroll ? 'Update' : 'Create')}
         </button>
       </div>
     </form>

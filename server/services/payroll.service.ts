@@ -61,7 +61,7 @@ export class PayrollService {
 
     // Fetch employees
     const employees = await prisma.employee.findMany({
-      select: { id: true, firstName: true, lastName: true, email: true },
+      select: { id: true, firstName: true, lastName: true, email: true, position: true },
       orderBy: { lastName: 'asc' },
     });
     const employeeMap = new Map(employees.map(emp => [emp.id, emp]));
@@ -147,7 +147,7 @@ export class PayrollService {
         },
         include: {
           employee: {
-            select: { id: true, firstName: true, lastName: true, email: true },
+            select: { id: true, firstName: true, lastName: true, email: true, position: true },
           },
         },
       });
@@ -235,7 +235,7 @@ export class PayrollService {
     const payroll = payrollRaw[0];
     const employee = await prisma.employee.findUnique({
       where: { id: payroll.employeeId },
-      select: { id: true, firstName: true, lastName: true, email: true },
+      select: { id: true, firstName: true, lastName: true, email: true, position: true },
     });
 
     if (!employee) throw new Error('Employee not found');

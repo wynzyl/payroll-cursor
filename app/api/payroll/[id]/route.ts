@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { payrollService } from '@/server/services/payroll.service';
 import type { UpdatePayrollDto } from '@/lib/types';
 
@@ -45,6 +46,10 @@ export async function PUT(
     };
 
     const payroll = await payrollService.updatePayroll(id, updateData);
+    
+    // Revalidate the payroll pages to ensure fresh data
+    revalidatePath('/components/Payroll');
+    
     return NextResponse.json(payroll);
   } catch (error: any) {
     return NextResponse.json(
@@ -61,6 +66,10 @@ export async function DELETE(
   try {
     const { id } = await params;
     await payrollService.deletePayroll(id);
+    
+    // Revalidate the payroll pages to ensure fresh data
+    revalidatePath('/components/Payroll');
+    
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json(

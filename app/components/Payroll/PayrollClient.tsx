@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { payrollApi } from '@/lib/api-client';
+import { Payroll } from '@/lib/types';
 import PayrollForm from './PayrollForm';
 import WeeklyGenerationForm from './WeeklyGenerationForm';
 
@@ -11,26 +12,6 @@ interface Employee {
   firstName: string;
   lastName: string;
   email?: string | null;
-}
-
-interface Payroll {
-  id: string;
-  employeeId: string;
-  dailyRate: number;
-  daysWorked: number;
-  basicPay: number;
-  commissionPay: number;
-  overtimePay: number;
-  grossPay: number;
-  cashAdvance: number;
-  sss: number;
-  philhealth: number;
-  loan1: number;
-  loan2: number;
-  deductions: number;
-  netPay: number;
-  date: string; // ISO string from server
-  employee: Employee;
 }
 
 interface PayrollClientProps {
@@ -171,12 +152,12 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
     // Sort by last name, then first name
     filtered.sort((a, b) => {
-      const lastNameCompare = (a.employee.lastName || '').localeCompare(b.employee.lastName || '');
+      const lastNameCompare = (a.employee?.lastName || '').localeCompare(b.employee?.lastName || '');
       if (lastNameCompare !== 0) {
         return lastNameCompare;
       }
       // If last names are the same, sort by first name
-      return (a.employee.firstName || '').localeCompare(b.employee.firstName || '');
+      return (a.employee?.firstName || '').localeCompare(b.employee?.firstName || '');
     });
 
     return filtered;
@@ -218,7 +199,10 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       
       await payrollApi.create(data);
       setShowCreateForm(false);
-      router.refresh(); // Refresh server component data
+      // Fetch fresh data from API and update local state
+      const freshPayrolls = await payrollApi.getAll();
+      setPayrolls(freshPayrolls);
+      router.refresh(); // Also refresh server component for consistency
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to create payroll. Please try again.');
     }
@@ -251,8 +235,10 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
         await payrollApi.update(editingPayroll.id, data);
         setEditingPayroll(null);
         
-        // Refresh server component to get updated data
-        router.refresh();
+        // Fetch fresh data from API and update local state
+        const freshPayrolls = await payrollApi.getAll();
+        setPayrolls(freshPayrolls);
+        router.refresh(); // Also refresh server component for consistency
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to update payroll. Please try again.');
       }
@@ -263,7 +249,10 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
     if (confirm('Are you sure you want to delete this payroll record?')) {
       try {
         await payrollApi.delete(id);
-        router.refresh(); // Refresh server component data
+        // Fetch fresh data from API and update local state
+        const freshPayrolls = await payrollApi.getAll();
+        setPayrolls(freshPayrolls);
+        router.refresh(); // Also refresh server component for consistency
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to delete payroll. Please try again.');
       }
@@ -287,7 +276,10 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       
       await payrollApi.generateWeekly(data);
       setShowWeeklyForm(false);
-      router.refresh(); // Refresh server component data
+      // Fetch fresh data from API and update local state
+      const freshPayrolls = await payrollApi.getAll();
+      setPayrolls(freshPayrolls);
+      router.refresh(); // Also refresh server component for consistency
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to generate weekly payrolls. Please try again.');
     }
@@ -467,7 +459,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                 {filteredPayrolls.map((payroll) => (
                   <tr key={payroll.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200">
                     <td className="px-2 py-4 text-slate-300 font-medium whitespace-nowrap">
-                      {payroll.employee.firstName} {payroll.employee.lastName}
+                      {payroll.employee?.firstName || ''} {payroll.employee?.lastName || ''}
                     </td>
                     <td className="px-2 py-4 text-slate-400 whitespace-nowrap">
                       {new Date(payroll.date).toLocaleDateString()}

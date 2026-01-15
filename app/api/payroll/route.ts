@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { payrollService } from '@/server/services/payroll.service';
 import type { CreatePayrollDto, GenerateWeeklyPayrollsDto } from '@/lib/types';
 
@@ -34,6 +35,10 @@ export async function POST(request: NextRequest) {
         defaultLoan2: body.defaultLoan2 ?? 0,
       };
       await payrollService.generateWeeklyPayrolls(weeklyData);
+      
+      // Revalidate the payroll pages to ensure fresh data
+      revalidatePath('/components/Payroll');
+      
       return NextResponse.json({ success: true });
     }
 
@@ -57,6 +62,10 @@ export async function POST(request: NextRequest) {
     };
 
     const payroll = await payrollService.createPayroll(payrollData);
+    
+    // Revalidate the payroll pages to ensure fresh data
+    revalidatePath('/components/Payroll');
+    
     return NextResponse.json(payroll, { status: 201 });
   } catch (error: any) {
     console.error('Error creating payroll:', error);
