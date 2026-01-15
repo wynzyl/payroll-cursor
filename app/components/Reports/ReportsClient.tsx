@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { generatePayrollDeductionsPDF } from '@/lib/utils/pdf-export';
 
 interface Employee {
   id: string;
@@ -145,10 +146,59 @@ export default function ReportsClient({ initialPayrolls, employees }: ReportsCli
     );
   }, [employeeDeductions]);
 
+  // Get selected employee name for PDF
+  const selectedEmployeeName = useMemo(() => {
+    if (selectedEmployeeId === 'all') return undefined;
+    const employee = employees.find(emp => emp.id === selectedEmployeeId);
+    return employee ? `${employee.firstName} ${employee.lastName}` : undefined;
+  }, [selectedEmployeeId, employees]);
+
+  // Handle PDF export
+  const handleExportPDF = () => {
+    if (employeeDeductions.length === 0) {
+      alert('No data to export. Please select a period with payroll data.');
+      return;
+    }
+    generatePayrollDeductionsPDF(
+      employeeDeductions,
+      totals,
+      selectedMonth,
+      selectedYear,
+      selectedEmployeeId,
+      selectedEmployeeName
+    );
+  };
+
+  // Handle print
+  const handlePrint = () => {
+    if (employeeDeductions.length === 0) {
+      alert('No data to print. Please select a period with payroll data.');
+      return;
+    }
+    window.print();
+  };
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 print:gap-2">
+      {/* Print-only Title - Compact */}
+      <div className="hidden print:block mb-1">
+        <p className="text-xs text-gray-700 mb-0.5">
+          Period: {getMonthName(selectedMonth)} {selectedYear}
+          {selectedEmployeeName && ` | Employee: ${selectedEmployeeName}`}
+        </p>
+        <p className="text-xs text-gray-600">
+          Generated: {new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })}
+        </p>
+      </div>
+
       {/* Filter Controls */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between flex-wrap">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between flex-wrap print:hidden">
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center flex-wrap">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
             <label className="text-sm font-medium text-slate-300">
@@ -208,10 +258,34 @@ export default function ReportsClient({ initialPayrolls, employees }: ReportsCli
             </select>
           </div>
         </div>
+        
+        {/* Export and Print Buttons */}
+        <div className="flex gap-3 items-center">
+          <button
+            onClick={handleExportPDF}
+            disabled={employeeDeductions.length === 0}
+            className="bg-violet-600 hover:bg-violet-700 disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export PDF
+          </button>
+          <button
+            onClick={handlePrint}
+            disabled={employeeDeductions.length === 0}
+            className="bg-slate-700 hover:bg-slate-600 disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print
+          </button>
+        </div>
       </div>
 
       {/* Period Info Display */}
-      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-lg p-4">
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-lg p-4 print:hidden">
         <p className="text-sm text-slate-300">
           Showing deductions for: <strong className="text-violet-400">
             {getMonthName(selectedMonth)} {selectedYear}
@@ -227,63 +301,63 @@ export default function ReportsClient({ initialPayrolls, employees }: ReportsCli
             No deduction records found for {getMonthName(selectedMonth)} {selectedYear}.
           </div>
         ) : (
-          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden min-w-full">
-            <table className="w-full border-collapse min-w-[700px]">
+          <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl shadow-xl overflow-hidden min-w-full print:bg-white print:border-gray-300 print:shadow-none print:rounded-none">
+            <table className="w-full border-collapse min-w-[700px] print:min-w-full">
               <thead>
-                <tr className="bg-slate-900/50 border-b border-slate-700">
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200 whitespace-nowrap">Employee</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">SSS</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Philhealth</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Loan1</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Loan2</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap">Cash Advance</th>
+                <tr className="bg-slate-900/50 border-b border-slate-700 print:bg-gray-200 print:border-gray-400">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">Employee</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">SSS</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">Philhealth</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">Loan1</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">Loan2</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-slate-200 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">Cash Advance</th>
                 </tr>
               </thead>
               <tbody>
                 {employeeDeductions.map((emp, index) => (
                   <tr 
                     key={emp.employee.id} 
-                    className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200"
+                    className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200 print:border-gray-300 print:hover:bg-transparent"
                   >
-                    <td className="px-6 py-4 text-slate-300 font-medium whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 font-medium whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {emp.employee.firstName} {emp.employee.lastName}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {formatCurrency(emp.sss)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {formatCurrency(emp.philhealth)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {formatCurrency(emp.loan1)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {formatCurrency(emp.loan2)}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-6 py-4 text-slate-300 text-right whitespace-nowrap print:text-gray-800 print:px-3 print:py-2">
                       {formatCurrency(emp.cashAdvance)}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-slate-900/70 border-t-2 border-slate-600">
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                <tr className="bg-slate-900/70 border-t-2 border-slate-600 print:bg-gray-300 print:border-gray-500">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     Total:
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     {formatCurrency(totals.sss)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     {formatCurrency(totals.philhealth)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     {formatCurrency(totals.loan1)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     {formatCurrency(totals.loan2)}
                   </td>
-                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap">
+                  <td className="px-6 py-4 text-right font-bold text-violet-400 whitespace-nowrap print:text-gray-900 print:px-3 print:py-2">
                     {formatCurrency(totals.cashAdvance)}
                   </td>
                 </tr>

@@ -31,10 +31,10 @@ export default async function Reports() {
     }));
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
-          <div className="flex flex-col gap-6">
-            <div className="text-center mb-6 pt-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4 print:bg-white print:p-0">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8 print:max-w-full print:px-0 print:py-1">
+          <div className="flex flex-col gap-6 print:gap-1">
+            <div className="text-center mb-6 pt-4 print:hidden">
               <h1 className="text-4xl font-bold mb-2">
                 <span className=" text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500">Reports</span>
               </h1>
@@ -48,10 +48,10 @@ export default async function Reports() {
   } catch (error) {
     console.error('Error loading reports:', error);
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
-          <div className="flex flex-col gap-6">
-            <div className="text-center mb-6 pt-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4 print:bg-white print:p-0">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8 print:max-w-full print:px-0 print:py-1">
+          <div className="flex flex-col gap-6 print:gap-1">
+            <div className="text-center mb-6 pt-4 print:hidden">
               <h1 className="text-4xl font-bold mb-2">
                 <span className=" text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-purple-500">Reports</span>
               </h1>

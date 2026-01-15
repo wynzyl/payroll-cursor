@@ -9,3 +9,117 @@ body {
   min-height: 100vh;
 }
 
+/* Print Styles */
+@media print {
+  /* Hide navigation links but keep header visible */
+  nav {
+    display: none !important;
+  }
+
+  /* Set page margins for letter size (8.5" x 11") */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  /* Ensure body has white background for printing */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Hide background gradients and use clean white */
+  * {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Style header for print - ensure it's visible */
+  header {
+    background: white !important;
+    border-bottom: 1px solid #000 !important;
+    position: relative !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Ensure header logo and text are visible */
+  header img {
+    display: inline-block !important;
+  }
+
+  header a {
+    color: black !important;
+    text-decoration: none !important;
+  }
+
+  /* Ensure print-only elements are visible */
+  .print\:inline-block {
+    display: inline-block !important;
+  }
+
+  /* Preserve table borders - compact for letter size */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    font-size: 10px !important;
+  }
+
+  th {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+    font-weight: bold !important;
+  }
+
+  td {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+  }
+
+  /* Ensure table fits on one page */
+  table {
+    page-break-inside: avoid !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    page-break-after: auto;
+  }
+
+  /* Compact header for print */
+  header {
+    padding: 0.25rem 0 !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  header img {
+    height: 20px !important;
+    width: 20px !important;
+  }
+
+  header .print\:inline-block {
+    font-size: 14px !important;
+    margin-left: 0.5rem !important;
+  }
+
+  /* Compact spacing for print */
+  .print\:py-4 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  /* Prevent page breaks inside important elements */
+  .no-break {
+    page-break-inside: avoid;
+  }
+}
+
