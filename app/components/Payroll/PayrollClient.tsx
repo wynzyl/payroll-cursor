@@ -458,37 +458,37 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
               <tbody>
                 {filteredPayrolls.map((payroll) => (
                   <tr key={payroll.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors duration-200">
-                    <td className="px-2 py-4 text-slate-300 font-medium whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 font-medium whitespace-nowrap">
                       {payroll.employee?.firstName || ''} {payroll.employee?.lastName || ''}
                     </td>
-                    <td className="px-2 py-4 text-slate-400 whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-400 whitespace-nowrap">
                       {new Date(payroll.date).toLocaleDateString()}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.dailyRate)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatNumber(payroll.daysWorked, 2)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.basicPay)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.commissionPay)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.overtimePay)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.grossPay)}
                     </td>
-                    <td className="px-2 py-4 text-slate-300 text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-slate-300 text-right whitespace-nowrap">
                       {formatCurrency(payroll.deductions)}
                     </td>
-                    <td className="px-2 py-4 text-violet-400 font-semibold text-right whitespace-nowrap">
+                    <td className="px-1 py-4 text-violet-400 font-semibold text-right whitespace-nowrap">
                       {formatCurrency(payroll.netPay)}
                     </td>
-                    <td className="px-2 py-4 whitespace-nowrap">
+                    <td className="px-1 py-4 whitespace-nowrap">
                       <div className="flex gap-2 justify-center">
                         <button
                           onClick={() => setEditingPayroll(payroll)}
