@@ -31,15 +31,21 @@ const HomePage = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <Link 
             href="/components/Employees" 
-            className="w-full sm:w-auto px-8 py-4 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-violet-500/20 text-center"
+            className="w-full sm:flex-1 px-8 py-4 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-violet-500/20 text-center"
           >
             View Employees
           </Link>
           <Link 
             href="/components/Payroll" 
-            className="w-full sm:w-auto px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold rounded-xl border border-slate-700 transition-all duration-200 text-center"
+            className="w-full sm:flex-1 px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold rounded-xl border border-slate-700 transition-all duration-200 text-center"
           >
             Manage Payroll
+          </Link>
+          <Link 
+            href="/components/Reports" 
+            className="w-full sm:flex-1 px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold rounded-xl border border-slate-700 transition-all duration-200 text-center"
+          >
+            Reports
           </Link>
         </div>
 

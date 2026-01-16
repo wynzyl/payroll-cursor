@@ -1,22 +1,7 @@
 @import "tailwindcss";
 
 
-:root {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --accent-primary: #8b5cf6;
-  --accent-secondary: #a78bfa;
-  --accent-hover: #7c3aed;
-}
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
 
 body {
   background-color: var(--bg-primary);
@@ -24,84 +9,117 @@ body {
   min-height: 100vh;
 }
 
-/* Ensure headings are visible */
-h1, h2, h3, h4, h5, h6 {
-  display: block;
-  visibility: visible;
-  opacity: 1;
-  color: inherit;
+/* Print Styles */
+@media print {
+  /* Hide navigation links but keep header visible */
+  nav {
+    display: none !important;
+  }
+
+  /* Set page margins for letter size (8.5" x 11") */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  /* Ensure body has white background for printing */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Hide background gradients and use clean white */
+  * {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Style header for print - ensure it's visible */
+  header {
+    background: white !important;
+    border-bottom: 1px solid #000 !important;
+    position: relative !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Ensure header logo and text are visible */
+  header img {
+    display: inline-block !important;
+  }
+
+  header a {
+    color: black !important;
+    text-decoration: none !important;
+  }
+
+  /* Ensure print-only elements are visible */
+  .print\:inline-block {
+    display: inline-block !important;
+  }
+
+  /* Preserve table borders - compact for letter size */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    font-size: 10px !important;
+  }
+
+  th {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+    font-weight: bold !important;
+  }
+
+  td {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+  }
+
+  /* Ensure table fits on one page */
+  table {
+    page-break-inside: avoid !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    page-break-after: auto;
+  }
+
+  /* Compact header for print */
+  header {
+    padding: 0.25rem 0 !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  header img {
+    height: 20px !important;
+    width: 20px !important;
+  }
+
+  header .print\:inline-block {
+    font-size: 14px !important;
+    margin-left: 0.5rem !important;
+  }
+
+  /* Compact spacing for print */
+  .print\:py-4 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  /* Prevent page breaks inside important elements */
+  .no-break {
+    page-break-inside: avoid;
+  }
 }
 
-.container {
-  @apply mx-auto px-4 sm:px-6 lg:px-8;
-}
-
-.navbar {
-  @apply bg-slate-900/80 backdrop-blur-md text-white border-b border-slate-800/50;
-}
-
-.navbar-link {
-  @apply text-slate-400 hover:text-slate-200 transition-all duration-200;
-}
-
-.navbar-link-active {
-  @apply text-slate-200 bg-slate-800/50;
-}
-
-/* Minimalist scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-slate-900;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-700 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-600;
-}
-
-/* Card styles */
-.card {
-  @apply bg-slate-800 rounded-lg border border-slate-700 shadow-xl;
-}
-
-.card-hover {
-  @apply hover:bg-slate-700/50 transition-all duration-200;
-}
-
-/* Button styles */
-.btn-primary {
-  @apply bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200;
-}
-
-.btn-secondary {
-  @apply bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors duration-200;
-}
-
-/* Input styles */
-.input-dark {
-  @apply bg-slate-800 border border-slate-700 text-slate-100 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent;
-}
-
-/* Table styles */
-.table-dark {
-  @apply bg-slate-800 border border-slate-700;
-}
-
-.table-dark th {
-  @apply bg-slate-900 text-slate-200 border-b border-slate-700;
-}
-
-.table-dark td {
-  @apply text-slate-300 border-b border-slate-700;
-}
-
-.table-dark tr:hover {
-  @apply bg-slate-700/50;
-}

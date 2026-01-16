@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Payroll } from '@/lib/types';
 
 interface Employee {
   id: string;
@@ -8,28 +9,10 @@ interface Employee {
   lastName: string;
 }
 
-interface Payroll {
-  id: string;
-  employeeId: string;
-  dailyRate: number;
-  daysWorked: number;
-  basicPay: number;
-  overtimePay: number;
-  grossPay: number;
-  cashAdvance: number;
-  sss: number;
-  philhealth: number;
-  loan1: number;
-  loan2: number;
-  deductions: number;
-  netPay: number;
-  date: string; // ISO string
-}
-
 interface PayrollFormProps {
   employees: Employee[];
   payroll?: Payroll;
-  onSubmit: (formData: FormData) => void;
+  onSubmit: (formData: FormData) => Promise<void> | void;
   onCancel: () => void;
 }
 
@@ -37,6 +20,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   const [dailyRate, setDailyRate] = useState(payroll?.dailyRate?.toString() || '');
   const [daysWorked, setDaysWorked] = useState(payroll?.daysWorked?.toString() || '');
   const [basicPay, setBasicPay] = useState(payroll?.basicPay?.toString() || '');
+  const [commissionPay, setCommissionPay] = useState(payroll?.commissionPay?.toString() || '');
   const [overtimePay, setOvertimePay] = useState(payroll?.overtimePay?.toString() || '');
   const [grossPay, setGrossPay] = useState(payroll?.grossPay?.toString() || '');
   const [cashAdvance, setCashAdvance] = useState(payroll?.cashAdvance?.toString() || '');
@@ -50,6 +34,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
   const [manualBasicPay, setManualBasicPay] = useState(false);
   const [manualGrossPay, setManualGrossPay] = useState(false);
   const [manualDeductions, setManualDeductions] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Update form fields when payroll prop changes (for editing different records)
   useEffect(() => {
@@ -57,6 +42,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       setDailyRate(payroll.dailyRate?.toString() || '');
       setDaysWorked(payroll.daysWorked?.toString() || '');
       setBasicPay(payroll.basicPay?.toString() || '');
+      setCommissionPay(payroll.commissionPay?.toString() || '');
       setOvertimePay(payroll.overtimePay?.toString() || '');
       setGrossPay(payroll.grossPay?.toString() || '');
       setCashAdvance(payroll.cashAdvance?.toString() || '');
@@ -75,6 +61,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       setDailyRate('');
       setDaysWorked('');
       setBasicPay('');
+      setCommissionPay('');
       setOvertimePay('');
       setGrossPay('');
       setCashAdvance('');
@@ -101,15 +88,15 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     }
   }, [dailyRate, daysWorked, manualBasicPay]);
 
-  // Calculate grossPay when basicPay or overtimePay change (unless manually overridden)
+  // Calculate grossPay when basicPay, commissionPay, or overtimePay change (unless manually overridden)
   useEffect(() => {
-    if (!manualGrossPay && basicPay && overtimePay !== '') {
-      const calculated = parseFloat(basicPay) + parseFloat(overtimePay || '0');
+    if (!manualGrossPay && basicPay && (commissionPay !== '' || overtimePay !== '')) {
+      const calculated = parseFloat(basicPay) + parseFloat(commissionPay || '0') + parseFloat(overtimePay || '0');
       if (!isNaN(calculated)) {
         setGrossPay(calculated.toString());
       }
     }
-  }, [basicPay, overtimePay, manualGrossPay]);
+  }, [basicPay, commissionPay, overtimePay, manualGrossPay]);
 
   // Calculate deductions when individual deduction fields change (unless manually overridden)
   useEffect(() => {
@@ -136,10 +123,17 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
     }
   }, [grossPay, deductions, manualNetPay]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    onSubmit(formData);
+    if (isSubmitting) return; // Prevent multiple submissions
+    
+    setIsSubmitting(true);
+    try {
+      const formData = new FormData(e.currentTarget);
+      await onSubmit(formData);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleNetPayChange = (value: string) => {
@@ -244,6 +238,23 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
       </div>
 
       <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-slate-300">Commission Pay</label>
+        <input
+          type="number"
+          name="commissionPay"
+          step="0.01"
+          min="0"
+          required
+          value={commissionPay}
+          onChange={(e) => {
+            setCommissionPay(e.target.value);
+            setManualGrossPay(false);
+          }}
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
         <label className="text-sm font-medium text-slate-300">Overtime Pay</label>
         <input
           type="number"
@@ -280,7 +291,7 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         />
         {!manualGrossPay && (
           <p className="text-xs text-slate-400">
-            Auto-calculated: Basic Pay + Overtime Pay
+            Auto-calculated: Basic Pay + Commission Pay + Overtime Pay
           </p>
         )}
       </div>
@@ -425,9 +436,12 @@ export default function PayrollForm({ employees, payroll, onSubmit, onCancel }: 
         </button>
         <button
           type="submit"
-          className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+          disabled={isSubmitting}
+          className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 ${
+            isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
         >
-          {payroll ? 'Update' : 'Create'}
+          {isSubmitting ? (payroll ? 'Updating...' : 'Creating...') : (payroll ? 'Update' : 'Create')}
         </button>
       </div>
     </form>

@@ -1,33 +1,27 @@
-import prisma from '@/prisma/client';
+import { employeeService } from '@/server/services/employee.service';
 import Link from 'next/link';
 
-
+// Helper function to convert string to Camel Case (Title Case)
+function toCamelCase(str: string | null | undefined): string {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
 
 export default async function EmployeesPage() {
-  
-  const employees = await prisma.employee.findMany({
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      email: true,
-      position: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-    orderBy: {
-      position: 'asc',
-    },
-    });
+  const employees = await employeeService.getAllEmployees();
   
   // console.log( "employees", employees );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-4">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-8">
         <div className="flex flex-col gap-6">
           <div className="text-center mb-6 pt-4 relative z-10">
-            <h1 className="text-4xl font-bold mb-2 block" style={{ color: '#a78bfa', visibility: 'visible', opacity: 1 }}>
+            <h1 className="text-4xl font-bold  mb-2 block" style={{ color: '#a78bfa', visibility: 'visible', opacity: 1 }}>
               Employees
             </h1>
             <div className="h-1 w-20 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full mx-auto"></div>
@@ -56,13 +50,13 @@ export default async function EmployeesPage() {
                           {employee.email || 'N/A'}
                         </td>
                         <td className="px-6 py-4 text-slate-300">
-                          {employee.position}
+                          {toCamelCase(employee.position)}
                         </td>
                         <td className="px-6 py-4 text-slate-400">
-                          {employee.createdAt.toLocaleDateString()}
+                          {employee.createdAt ? new Date(employee.createdAt).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="px-6 py-4 text-slate-400">
-                          {employee.updatedAt.toLocaleDateString()}
+                          {employee.updatedAt ? new Date(employee.updatedAt).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="px-6 py-4"> 
                           <Link href={`/components/Employees/${employee.id}`} className="text-violet-400 hover:text-violet-300 underline transition-colors duration-200">

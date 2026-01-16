@@ -1,0 +1,6 @@
+{
+  "buildCommand": "node scripts/ensure-prisma-dir.js && prisma generate && next build",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "regions": ["iad1"]
+}

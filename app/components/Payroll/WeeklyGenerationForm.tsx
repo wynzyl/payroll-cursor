@@ -1,15 +1,26 @@
 'use client';
 
+import { useState } from 'react';
+
 interface WeeklyGenerationFormProps {
-  onSubmit: (formData: FormData) => void;
+  onSubmit: (formData: FormData) => Promise<void> | void;
   onCancel: () => void;
 }
 
 export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGenerationFormProps) {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    onSubmit(formData);
+    if (isSubmitting) return; // Prevent multiple submissions
+    
+    setIsSubmitting(true);
+    try {
+      const formData = new FormData(e.currentTarget);
+      await onSubmit(formData);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Default to current week (Monday of current week)
@@ -64,6 +75,22 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
         />
         <p className="text-xs text-slate-400">
           Default days worked for employees with no previous payroll (otherwise uses their last payroll amount)
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-medium text-slate-300">Default Commission Pay</label>
+        <input
+          type="number"
+          name="defaultCommissionPay"
+          step="0.01"
+          min="0"
+          required
+          defaultValue="0"
+          className="bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
+        />
+        <p className="text-xs text-slate-400">
+          Default commission pay for employees with no previous payroll (otherwise uses their last payroll amount)
         </p>
       </div>
 
@@ -184,9 +211,12 @@ export default function WeeklyGenerationForm({ onSubmit, onCancel }: WeeklyGener
         </button>
         <button
           type="submit"
-          className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+          disabled={isSubmitting}
+          className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 ${
+            isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
         >
-          Generate Payrolls
+          {isSubmitting ? 'Generating...' : 'Generate Payrolls'}
         </button>
       </div>
     </form>

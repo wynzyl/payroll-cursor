@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "postinstall": "node scripts/ensure-prisma-dir.js && prisma generate",
+    "prebuild": "node scripts/ensure-prisma-dir.js",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -12,15 +14,10 @@
     "seed": "tsx lib/seed.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.18.0",
-    "next": "15.5.5",
-<<<<<<< Updated upstream
-
-    "prisma": "^6.18.0",
-
-=======
-    "prisma": "^6.18.0",
->>>>>>> Stashed changes
+    "@prisma/client": "^6.17.1",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.3",
+    "next": "^16.1.1",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
@@ -31,7 +28,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.5",
+    "eslint-config-next": "^16.1.1",
     "prisma": "^6.19.0",
     "tailwindcss": "^4.1.14",
     "ts-node": "^10.9.2",
