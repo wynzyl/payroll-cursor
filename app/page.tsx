@@ -1,15 +1,4 @@
-<<<<<<< Updated upstream
-
 import Link from 'next/link';
-
-import { prisma } from '@/prisma/client';
-
-
-=======
-import Link from 'next/link';
-import { prisma } from '../lib/prisma';
->>>>>>> Stashed changes
-
 
 const HomePage = () => {
   return (
