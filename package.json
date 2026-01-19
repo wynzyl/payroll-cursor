@@ -10,9 +10,6 @@
     "start": "next start",
     "lint": "eslint"
   },
-  "prisma": {
-    "seed": "tsx lib/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "^6.17.1",
     "jspdf": "^2.5.2",
