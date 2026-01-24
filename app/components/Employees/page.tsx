@@ -1,6 +1,9 @@
 import { employeeService } from '@/server/services/employee.service';
 import Link from 'next/link';
 
+// Force dynamic rendering to prevent build-time database access
+export const dynamic = 'force-dynamic';
+
 // Helper function to convert string to Camel Case (Title Case)
 function toCamelCase(str: string | null | undefined): string {
   if (!str) return '';

@@ -2,6 +2,9 @@ import { payrollService } from '@/server/services/payroll.service';
 import { employeeService } from '@/server/services/employee.service';
 import ReportsClient from './ReportsClient';
 
+// Force dynamic rendering to prevent build-time database access
+export const dynamic = 'force-dynamic';
+
 export default async function Reports() {
   try {
     const [payrolls, employees] = await Promise.all([
