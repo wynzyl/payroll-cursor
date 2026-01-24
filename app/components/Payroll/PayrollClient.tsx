@@ -74,7 +74,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   // Loading states for better UX
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState<Set<string>>(new Set());
   const [isGeneratingWeekly, setIsGeneratingWeekly] = useState(false);
   
   // Update payrolls when initialPayrolls prop changes (after refresh)
@@ -286,7 +286,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this payroll record?')) {
-      setIsDeleting(id);
+      setIsDeleting(prev => new Set(prev).add(id));
       try {
         await payrollApi.delete(id);
         // Optimistic update: remove payroll from local state immediately
@@ -294,7 +294,11 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to delete payroll. Please try again.');
       } finally {
-        setIsDeleting(null);
+        setIsDeleting(prev => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
       }
     }
   };
@@ -551,12 +555,12 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                         </button>
                         <button
                           onClick={() => handleDelete(payroll.id)}
-                          disabled={isDeleting === payroll.id}
+                          disabled={isDeleting.has(payroll.id)}
                           className={`bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm whitespace-nowrap ${
-                            isDeleting === payroll.id ? 'opacity-50 cursor-not-allowed' : ''
+                            isDeleting.has(payroll.id) ? 'opacity-50 cursor-not-allowed' : ''
                           }`}
                         >
-                          {isDeleting === payroll.id ? 'Deleting...' : 'Delete'}
+                          {isDeleting.has(payroll.id) ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     </td>
