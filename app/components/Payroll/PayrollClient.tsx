@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { payrollApi } from '@/lib/api-client';
 import { Payroll } from '@/lib/types';
@@ -80,6 +80,13 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   
   // Store the selected week before refresh to preserve it after update
   const [preservedWeek, setPreservedWeek] = useState<string | null>(null);
+  // Track if user has manually selected a week (to prevent auto-reset to current week)
+  const [isManualSelection, setIsManualSelection] = useState(false);
+  // Track if we've initialized the week selection (to set default only once)
+  const hasInitialized = useRef(false);
+  // Use refs to track current values without triggering effects
+  const selectedWeekDateRef = useRef<string>(getCurrentWeekStart());
+  const isManualSelectionRef = useRef<boolean>(false);
 
   // Get unique weeks from payrolls for the week picker
   const availableWeeks = useMemo(() => {
@@ -94,42 +101,69 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   // Determine default week: current week if it has payrolls, otherwise most recent week
   const getDefaultWeekDate = () => {
     const currentWeek = getCurrentWeekStart();
-    if (availableWeeks.includes(currentWeek)) {
-      return currentWeek;
+    if (availableWeeks.length > 0) {
+      if (availableWeeks.includes(currentWeek)) {
+        return currentWeek;
+      }
+      // Return most recent week that has payrolls
+      return availableWeeks[0];
     }
-    // Return most recent week that has payrolls, or current week if none exist
-    return availableWeeks.length > 0 ? availableWeeks[0] : currentWeek;
+    // Return current week if no payrolls exist yet
+    return currentWeek;
   };
 
-  const [selectedWeekDate, setSelectedWeekDate] = useState<string>(getDefaultWeekDate());
+  const [selectedWeekDate, setSelectedWeekDate] = useState<string>(() => {
+    // Initialize with current week, will be updated by useEffect when availableWeeks is ready
+    const initial = getCurrentWeekStart();
+    selectedWeekDateRef.current = initial;
+    return initial;
+  });
+
+  // Update refs when state changes
+  useEffect(() => {
+    selectedWeekDateRef.current = selectedWeekDate;
+  }, [selectedWeekDate]);
+
+  useEffect(() => {
+    isManualSelectionRef.current = isManualSelection;
+  }, [isManualSelection]);
+
+  // Initialize selected week on first load only
+  useEffect(() => {
+    if (availableWeeks.length === 0 || hasInitialized.current) return;
+    
+    // Set initial default week
+    const defaultWeek = getDefaultWeekDate();
+    if (availableWeeks.includes(defaultWeek)) {
+      setSelectedWeekDate(defaultWeek);
+    }
+    hasInitialized.current = true;
+  }, [availableWeeks]);
 
   // Update selected week when available weeks change (e.g., after generating new payrolls)
-  // Prioritize current week if it has payrolls, or preserve the selected week after update
+  // Only update if current selection is invalid or we're preserving a week after update
   useEffect(() => {
     if (availableWeeks.length === 0) return;
     
-    const currentWeek = getCurrentWeekStart();
-    
     // If we preserved a week (after update), try to keep it if it still exists
     if (preservedWeek && availableWeeks.includes(preservedWeek)) {
-      if (selectedWeekDate !== preservedWeek) {
-        setSelectedWeekDate(preservedWeek);
-      }
+      setSelectedWeekDate(preservedWeek);
+      setIsManualSelection(false); // Reset flag after restoring preserved week
       setPreservedWeek(null); // Clear preserved week after using it
       return;
     }
     
-    // If current week has payrolls, always prefer it
-    if (availableWeeks.includes(currentWeek)) {
-      if (selectedWeekDate !== currentWeek) {
-        setSelectedWeekDate(currentWeek);
-      }
-    } 
-    // If current selection is invalid, select most recent week
-    else if (!availableWeeks.includes(selectedWeekDate)) {
+    // Only update if current selection is invalid (not in availableWeeks)
+    // Don't auto-reset if user has manually selected a week
+    const currentSelection = selectedWeekDateRef.current;
+    const isManual = isManualSelectionRef.current;
+    
+    if (!availableWeeks.includes(currentSelection) && !isManual) {
+      // Select most recent week if current selection is invalid
       setSelectedWeekDate(availableWeeks[0]);
+      setIsManualSelection(false); // Reset flag since we auto-selected
     }
-  }, [availableWeeks, selectedWeekDate, preservedWeek]); // Include preservedWeek in dependencies
+  }, [availableWeeks, preservedWeek]);
 
   // Filter payrolls by selected week and employee, then sort by last name
   const filteredPayrolls = useMemo(() => {
@@ -298,7 +332,10 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
               {availableWeeks.length > 0 ? (
                 <select
                   value={selectedWeekDate}
-                  onChange={(e) => setSelectedWeekDate(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedWeekDate(e.target.value);
+                    setIsManualSelection(true); // Mark as manual selection to prevent auto-reset
+                  }}
                   className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
                 >
                   {availableWeeks.map((weekDate) => {
@@ -326,6 +363,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                     const currentWeek = getCurrentWeekStart();
                     if (availableWeeks.includes(currentWeek)) {
                       setSelectedWeekDate(currentWeek);
+                      setIsManualSelection(true); // Mark as manual selection
                     } else {
                       alert('Current week does not have payroll records yet.');
                     }
