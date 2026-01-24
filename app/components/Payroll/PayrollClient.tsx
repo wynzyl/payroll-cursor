@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { payrollApi } from '@/lib/api-client';
 import { Payroll } from '@/lib/types';
 import PayrollForm from './PayrollForm';
@@ -66,12 +65,17 @@ function formatNumber(value: number | null | undefined, decimals: number = 2): s
 }
 
 export default function PayrollClient({ initialPayrolls, employees }: PayrollClientProps) {
-  const router = useRouter();
   const [payrolls, setPayrolls] = useState(initialPayrolls);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showWeeklyForm, setShowWeeklyForm] = useState(false);
   const [editingPayroll, setEditingPayroll] = useState<Payroll | null>(null);
+  
+  // Loading states for better UX
+  const [isCreating, setIsCreating] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [isGeneratingWeekly, setIsGeneratingWeekly] = useState(false);
   
   // Update payrolls when initialPayrolls prop changes (after refresh)
   useEffect(() => {
@@ -212,6 +216,7 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
   }, [filteredPayrolls]);
 
   const handleCreate = async (formData: FormData) => {
+    setIsCreating(true);
     try {
       const data = {
         employeeId: formData.get('employeeId') as string,
@@ -231,19 +236,20 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
         date: formData.get('date') as string,
       };
       
-      await payrollApi.create(data);
+      // Optimistic update: use returned payroll object instead of fetching all
+      const newPayroll = await payrollApi.create(data);
+      setPayrolls(prev => [newPayroll, ...prev]);
       setShowCreateForm(false);
-      // Fetch fresh data from API and update local state
-      const freshPayrolls = await payrollApi.getAll();
-      setPayrolls(freshPayrolls);
-      router.refresh(); // Also refresh server component for consistency
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to create payroll. Please try again.');
+    } finally {
+      setIsCreating(false);
     }
   };
 
   const handleUpdate = async (formData: FormData) => {
     if (editingPayroll) {
+      setIsUpdating(true);
       try {
         // Preserve current selected week before update
         setPreservedWeek(selectedWeekDate);
@@ -266,34 +272,35 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
           date: formData.get('date') as string,
         };
         
-        await payrollApi.update(editingPayroll.id, data);
+        // Optimistic update: use returned payroll object instead of fetching all
+        const updatedPayroll = await payrollApi.update(editingPayroll.id, data);
+        setPayrolls(prev => prev.map(p => p.id === editingPayroll.id ? updatedPayroll : p));
         setEditingPayroll(null);
-        
-        // Fetch fresh data from API and update local state
-        const freshPayrolls = await payrollApi.getAll();
-        setPayrolls(freshPayrolls);
-        router.refresh(); // Also refresh server component for consistency
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to update payroll. Please try again.');
+      } finally {
+        setIsUpdating(false);
       }
     }
   };
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this payroll record?')) {
+      setIsDeleting(id);
       try {
         await payrollApi.delete(id);
-        // Fetch fresh data from API and update local state
-        const freshPayrolls = await payrollApi.getAll();
-        setPayrolls(freshPayrolls);
-        router.refresh(); // Also refresh server component for consistency
+        // Optimistic update: remove payroll from local state immediately
+        setPayrolls(prev => prev.filter(p => p.id !== id));
       } catch (error) {
         alert(error instanceof Error ? error.message : 'Failed to delete payroll. Please try again.');
+      } finally {
+        setIsDeleting(null);
       }
     }
   };
 
   const handleGenerateWeekly = async (formData: FormData) => {
+    setIsGeneratingWeekly(true);
     try {
       const data = {
         weekDate: formData.get('weekDate') as string,
@@ -310,12 +317,14 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
       
       await payrollApi.generateWeekly(data);
       setShowWeeklyForm(false);
-      // Fetch fresh data from API and update local state
+      // For weekly generation, we need to fetch all since multiple records are created
+      // But we don't need router.refresh() since we're updating local state
       const freshPayrolls = await payrollApi.getAll();
       setPayrolls(freshPayrolls);
-      router.refresh(); // Also refresh server component for consistency
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to generate weekly payrolls. Please try again.');
+    } finally {
+      setIsGeneratingWeekly(false);
     }
   };
 
@@ -397,15 +406,21 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
           <div className="flex gap-2">
             <button
               onClick={() => setShowWeeklyForm(true)}
-              className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm"
+              disabled={isGeneratingWeekly}
+              className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm ${
+                isGeneratingWeekly ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
             >
-              Generate Weekly Payrolls
+              {isGeneratingWeekly ? 'Generating...' : 'Generate Weekly Payrolls'}
             </button>
             <button
               onClick={() => setShowCreateForm(true)}
-              className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm"
+              disabled={isCreating}
+              className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 text-sm ${
+                isCreating ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
             >
-              Create Payroll
+              {isCreating ? 'Creating...' : 'Create Payroll'}
             </button>
           </div>
         </div>
@@ -536,9 +551,12 @@ export default function PayrollClient({ initialPayrolls, employees }: PayrollCli
                         </button>
                         <button
                           onClick={() => handleDelete(payroll.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm whitespace-nowrap"
+                          disabled={isDeleting === payroll.id}
+                          className={`bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg transition-colors duration-200 text-sm whitespace-nowrap ${
+                            isDeleting === payroll.id ? 'opacity-50 cursor-not-allowed' : ''
+                          }`}
                         >
-                          Delete
+                          {isDeleting === payroll.id ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     </td>
