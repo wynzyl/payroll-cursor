@@ -17,7 +17,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       
         
-          <body className="bg-slate-900 text-slate-100 max-h-screen  ml-1">
+          <body className="bg-background text-foreground max-h-screen  ml-1">
             <div className="pt-1 pb-4">
             <Navbar />
               {children}

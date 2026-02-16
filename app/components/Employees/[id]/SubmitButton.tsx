@@ -6,10 +6,10 @@ export default function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <button 
+    <button
       type="submit"
       disabled={pending}
-      className={`bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 mt-4 ${
+      className={`bg-primary hover:bg-primary/80 text-primary-foreground px-4 py-2 rounded-lg transition-colors duration-200 mt-4 ${
         pending ? 'opacity-50 cursor-not-allowed' : ''
       }`}
     >

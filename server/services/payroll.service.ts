@@ -59,8 +59,9 @@ export class PayrollService {
       ORDER BY p."date" DESC
     `;
 
-    // Fetch employees
+    // Fetch employees (exclude soft-deleted employees)
     const employees = await prisma.employee.findMany({
+      where: { deletedAt: null },
       select: { id: true, firstName: true, lastName: true, email: true, position: true },
       orderBy: { lastName: 'asc' },
     });

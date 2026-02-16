@@ -21,9 +21,9 @@ const authLinks = [
   { href: "/components/Register", label: "Register", isButton: true },
 ];
 
-const linkBaseClasses = "text-sm font-medium tracking-wide text-slate-400 hover:text-slate-100 transition-all duration-200 ease-in-out";
-const linkActiveClasses = "text-sm font-medium tracking-wide text-violet-400 transition-all duration-200 ease-in-out";
-const buttonClasses = "text-sm font-semibold tracking-wide text-slate-100 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 px-5 py-2 rounded-lg transition-all duration-200 ease-in-out shadow-sm";
+const linkBaseClasses = "text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-all duration-200 ease-in-out";
+const linkActiveClasses = "text-sm font-medium tracking-wide text-primary transition-all duration-200 ease-in-out";
+const buttonClasses = "text-sm font-semibold tracking-wide text-foreground bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 px-5 py-2 rounded-lg transition-all duration-200 ease-in-out shadow-sm";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -36,7 +36,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="absolute top-0 left-1 right-0 z-50 bg-[#0f172a]/70 backdrop-blur-md border-b border-slate-800/50 print:relative print:left-0 print:bg-white print:border-gray-300">
+    <header className="absolute top-0 left-1 right-0 z-50 bg-background/70 backdrop-blur-md border-b border-border print:relative print:left-0 print:bg-white print:border-gray-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-16 xl:px-20 print:max-w-full print:px-4">
         <div className="flex items-center justify-between h-16 print:h-auto print:py-2">
           {/* Logo and Navigation Links */}
