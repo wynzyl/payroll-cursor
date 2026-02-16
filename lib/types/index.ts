@@ -5,6 +5,7 @@ export interface Employee {
   lastName: string;
   email?: string | null;
   position: string;
+  deletedAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 }
@@ -62,6 +63,13 @@ export interface GenerateWeeklyPayrollsDto {
   defaultPhilhealth: number;
   defaultLoan1: number;
   defaultLoan2: number;
+}
+
+export interface CreateEmployeeDto {
+  firstName: string;
+  lastName: string;
+  email?: string | null;
+  position: string;
 }
 
 export interface UpdateEmployeeDto {

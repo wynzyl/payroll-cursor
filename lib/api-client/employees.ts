@@ -1,4 +1,4 @@
-import type { Employee, UpdateEmployeeDto } from '@/lib/types';
+import type { Employee, UpdateEmployeeDto, CreateEmployeeDto } from '@/lib/types';
 
 const API_BASE = '/api';
 
@@ -21,6 +21,15 @@ export const employeeApi = {
     return handleResponse<Employee>(response);
   },
 
+  async create(data: CreateEmployeeDto): Promise<Employee> {
+    const response = await fetch(`${API_BASE}/employees`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return handleResponse<Employee>(response);
+  },
+
   async update(id: string, data: UpdateEmployeeDto): Promise<Employee> {
     const response = await fetch(`${API_BASE}/employees/${id}`, {
       method: 'PUT',
@@ -28,5 +37,12 @@ export const employeeApi = {
       body: JSON.stringify(data),
     });
     return handleResponse<Employee>(response);
+  },
+
+  async delete(id: string): Promise<void> {
+    const response = await fetch(`${API_BASE}/employees/${id}`, {
+      method: 'DELETE',
+    });
+    await handleResponse<{ success: boolean }>(response);
   },
 };
